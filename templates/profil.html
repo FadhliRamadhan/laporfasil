@@ -94,7 +94,7 @@
   <div class="profile-header-card">
     <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
       <!-- Avatar Circle -->
-      <div style="width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(176, 38, 120, 0.55), rgba(59, 102, 245, 0.35) 65%, #111117); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #FFFFFF; border: 2px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; box-shadow: 0 4px 18px rgba(176, 38, 120, 0.3);">
+      <div style="width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, #2DD4BF 0%, #BEF264 100%); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #0B110E; border: 2px solid rgba(190, 242, 100, 0.45); flex-shrink: 0; box-shadow: 0 4px 18px rgba(45, 212, 191, 0.3);">
         {{ user.username|make_list|first|upper }}
       </div>
 
@@ -132,27 +132,27 @@
     <!-- STATS OVERVIEW RIBBON -->
     <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ln); display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
       <a href="{% url 'laporan_saya' %}" class="profile-stat-box ambient-cobalt">
-        <div class="stat-label" style="color: #60A5FA;">Total Laporan</div>
+        <div class="stat-label" style="color: #2DD4BF;">Total Laporan</div>
         <div class="stat-num">{{ total_laporan }}</div>
-        <div style="height: 3px; width: 36px; background: #3B66F5; border-radius: 99px; margin-top: 6px;"></div>
+        <div style="height: 3px; width: 36px; background: #2DD4BF; border-radius: 99px; margin-top: 6px;"></div>
       </a>
 
       <a href="{% url 'laporan_saya' %}?status=dikerjakan" class="profile-stat-box ambient-amber">
-        <div class="stat-label" style="color: #FB923C;">Sedang Dikerjakan</div>
+        <div class="stat-label" style="color: #84CC16;">Sedang Dikerjakan</div>
         <div class="stat-num">{{ total_proses }}</div>
-        <div style="height: 3px; width: 36px; background: #EA582D; border-radius: 99px; margin-top: 6px;"></div>
+        <div style="height: 3px; width: 36px; background: #84CC16; border-radius: 99px; margin-top: 6px;"></div>
       </a>
 
       <a href="{% url 'selesai' %}" class="profile-stat-box ambient-emerald">
-        <div class="stat-label" style="color: #34D399;">Terselesaikan</div>
+        <div class="stat-label" style="color: #10B981;">Terselesaikan</div>
         <div class="stat-num">{{ total_selesai }}</div>
         <div style="height: 3px; width: 36px; background: #10B981; border-radius: 99px; margin-top: 6px;"></div>
       </a>
 
       <a href="{% url 'didukung_saya' %}" class="profile-stat-box ambient-plum">
-        <div class="stat-label" style="color: #F472B6;">Isu Didukung</div>
+        <div class="stat-label" style="color: #0D9488;">Isu Didukung</div>
         <div class="stat-num">{{ total_didukung }}</div>
-        <div style="height: 3px; width: 36px; background: #DB2777; border-radius: 99px; margin-top: 6px;"></div>
+        <div style="height: 3px; width: 36px; background: #2DD4BF; border-radius: 99px; margin-top: 6px;"></div>
       </a>
     </div>
   </div>
@@ -161,9 +161,9 @@
   <h2 style="font-size: 18px; margin: 0 0 14px;">Akses Cepat Halaman</h2>
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 28px;">
     
-    <a href="{% url 'laporan_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #3B66F5; display: flex; align-items: center; justify-content: space-between;">
+    <a href="{% url 'laporan_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #2DD4BF; display: flex; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: #3B66F5;">
+        <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: #2DD4BF;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
         </div>
         <div>
@@ -174,9 +174,9 @@
       <span style="color: var(--primary); font-weight: bold;">&rarr;</span>
     </a>
 
-    <a href="{% url 'didukung_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #DB2777; display: flex; align-items: center; justify-content: space-between;">
+    <a href="{% url 'didukung_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #A3E635; display: flex; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: #DB2777;">
+        <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: #84CC16;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
         </div>
         <div>

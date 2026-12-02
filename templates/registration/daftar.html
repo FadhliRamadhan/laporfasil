@@ -18,13 +18,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(190, 242, 100, 0.12);
+  border: 1px solid rgba(190, 242, 100, 0.3);
   padding: 5px 14px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  color: #E4E4E7;
+  color: #BEF264;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 18px;
@@ -33,11 +33,11 @@
 .auth-box {
   width: 100%;
   max-width: 430px;
-  background: radial-gradient(ellipse 85% 60% at 70% 112%, rgba(176, 38, 120, 0.32), rgba(59, 102, 245, 0.12) 50%, transparent 78%), #111117;
+  background: radial-gradient(ellipse 85% 65% at 75% 112%, rgba(45, 212, 191, 0.25), rgba(163, 230, 53, 0.12) 50%, transparent 78%), #171A18;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 26px;
   padding: 40px 34px;
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative;
 }
 
@@ -66,9 +66,9 @@
 }
 
 .auth-field:focus-within {
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.18);
-  background: #0D0D14;
+  border-color: #BEF264;
+  box-shadow: 0 0 0 3px rgba(190, 242, 100, 0.18);
+  background: #0E110F;
 }
 
 .auth-label {
@@ -100,8 +100,8 @@
 
 .btn-auth-primary {
   width: 100%;
-  background: #FFFFFF;
-  color: #09090B;
+  background: linear-gradient(135deg, #5EEAD4 0%, #BEF264 100%);
+  color: #0B110E;
   font-weight: 700;
   font-size: 15px;
   padding: 13px;
@@ -109,7 +109,7 @@
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 18px rgba(94, 234, 212, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,9 +117,9 @@
 }
 
 .btn-auth-primary:hover {
-  background: #E4E4E7;
+  filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.24);
+  box-shadow: 0 6px 24px rgba(190, 242, 100, 0.38);
 }
 
 .btn-auth-secondary {
@@ -178,47 +178,47 @@
 
 /* LIGHT THEME OVERRIDES */
 [data-theme="light"] .auth-box {
-  background: radial-gradient(ellipse 85% 60% at 70% 112%, rgba(190, 24, 93, 0.1), rgba(59, 102, 245, 0.05) 50%, transparent 78%), #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  background: radial-gradient(ellipse 85% 65% at 75% 112%, rgba(45, 212, 191, 0.14), rgba(163, 230, 53, 0.1) 50%, transparent 78%), #FFFFFF;
+  border: 1px solid rgba(15, 23, 19, 0.09);
+  box-shadow: 0 20px 50px rgba(15, 23, 19, 0.08);
 }
 [data-theme="light"] .auth-badge-top {
-  background: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  color: #09090B;
+  background: #EAF0EC;
+  border: 1px solid rgba(13, 148, 136, 0.28);
+  color: #0F766E;
 }
 [data-theme="light"] .auth-heading {
-  color: #09090B;
+  color: #0F1713;
 }
 [data-theme="light"] .auth-subheading {
-  color: #64748B;
+  color: #5C6B63;
 }
 [data-theme="light"] .auth-field {
-  background: #F6F6F9;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #F3F6F4;
+  border: 1px solid rgba(15, 23, 19, 0.12);
 }
 [data-theme="light"] .auth-field:focus-within {
   background: #FFFFFF;
-  border-color: #09090B;
-  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
 }
 [data-theme="light"] .auth-label {
-  color: #52525B;
+  color: #4B5952;
 }
 [data-theme="light"] .auth-input {
-  color: #09090B !important;
+  color: #0F1713 !important;
 }
 [data-theme="light"] .auth-input::placeholder {
   color: #94A3B8;
 }
 [data-theme="light"] .btn-auth-primary {
-  background: #09090B;
-  color: #FFFFFF;
-  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
+  background: linear-gradient(135deg, #2DD4BF 0%, #BEF264 100%);
+  color: #0B110E;
+  box-shadow: 0 4px 18px rgba(45, 212, 191, 0.25);
 }
 [data-theme="light"] .btn-auth-primary:hover {
-  background: #27272A;
-  color: #FFFFFF;
+  filter: brightness(0.96);
+  color: #0B110E;
 }
 [data-theme="light"] .btn-auth-secondary {
   background: #FFFFFF;

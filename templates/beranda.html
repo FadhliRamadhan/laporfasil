@@ -232,8 +232,8 @@
   border-bottom-color: var(--primary) !important;
 }
 [data-theme="light"] .feed-tab.active {
-  color: #09090B !important;
-  border-bottom-color: #09090B !important;
+  color: #0F1713 !important;
+  border-bottom-color: #0D9488 !important;
 }
 .feed-card-title {
   color: var(--ink);
@@ -261,15 +261,15 @@
   border-color: rgba(16, 185, 129, 0.35);
 }
 .badge-foto-single {
-  background: rgba(59, 102, 245, 0.16);
-  color: #93C5FD;
-  border: 1px solid rgba(59, 102, 245, 0.3);
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+  border: 1px solid rgba(45, 212, 191, 0.3);
   font-weight: 700;
 }
 [data-theme="light"] .badge-foto-single {
-  background: rgba(59, 102, 245, 0.1);
-  color: #1D4ED8;
-  border-color: rgba(59, 102, 245, 0.25);
+  background: rgba(13, 148, 136, 0.1);
+  color: #0F766E;
+  border-color: rgba(13, 148, 136, 0.25);
 }
 .notice-badge-darurat {
   background: rgba(239, 68, 68, 0.2);
@@ -282,24 +282,24 @@
   border-color: rgba(239, 68, 68, 0.28);
 }
 .notice-badge-pemeliharaan {
-  background: rgba(192, 38, 211, 0.18);
-  color: #F0ABFC;
-  border: 1px solid rgba(192, 38, 211, 0.35);
+  background: rgba(190, 242, 100, 0.16);
+  color: #BEF264;
+  border: 1px solid rgba(190, 242, 100, 0.35);
 }
 [data-theme="light"] .notice-badge-pemeliharaan {
-  background: rgba(192, 38, 211, 0.12);
-  color: #86198F;
-  border-color: rgba(192, 38, 211, 0.28);
+  background: rgba(163, 230, 53, 0.22);
+  color: #3F6212;
+  border-color: rgba(101, 163, 13, 0.32);
 }
 .notice-badge-info {
-  background: rgba(59, 102, 245, 0.18);
-  color: #93C5FD;
-  border: 1px solid rgba(59, 102, 245, 0.35);
+  background: rgba(45, 212, 191, 0.16);
+  color: #5EEAD4;
+  border: 1px solid rgba(45, 212, 191, 0.32);
 }
 [data-theme="light"] .notice-badge-info {
-  background: rgba(59, 102, 245, 0.1);
-  color: #1D4ED8;
-  border-color: rgba(59, 102, 245, 0.25);
+  background: rgba(13, 148, 136, 0.12);
+  color: #0F766E;
+  border-color: rgba(13, 148, 136, 0.28);
 }
 .supported-count-badge {
   background: var(--surface-subtle);
@@ -435,7 +435,7 @@
 .report-detail-link {
   font-size: 13.5px;
   font-weight: 700;
-  color: #60A5FA;
+  color: #5EEAD4;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -446,7 +446,7 @@
   opacity: 0.85;
 }
 [data-theme="light"] .report-detail-link {
-  color: #2563EB;
+  color: #0D9488;
 }
 @media (max-width: 720px) {
   .report-card-split {
@@ -478,7 +478,7 @@
       <p>Pratinjau tampilan feed publik keluhan fasilitas dan aspirasi mahasiswa di seluruh kampus.</p>
       {% elif user.is_authenticated %}
       <div style="display:inline-flex; align-items:center; gap:8px; background:var(--surface-subtle); border:1px solid var(--ln-dark); padding:4px 14px; border-radius:999px; font-size:13px; font-weight:600; margin-bottom:12px; color:var(--ink);">
-        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#C026D3; box-shadow:0 0 8px rgba(192,38,211,0.7);"></span>
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#BEF264; box-shadow:0 0 8px rgba(190,242,100,0.8);"></span>
         Selamat Datang, {{ user.first_name|default:user.username }}
       </div>
       <h1>Dashboard Aspirasi & Fasilitas Kampus</h1>
@@ -513,59 +513,59 @@
     {% if user.is_authenticated and user.is_staff %}
     <!-- METRIK KHUSUS STAF: LINK LANGSUNG KE DASHBOARD MANAJEMEN -->
     <a href="{% url 'dashboard' %}" class="ambient-cobalt" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#60A5FA; text-transform:uppercase; letter-spacing:0.04em;">Total Laporan Kampus</div>
+      <div style="font-size:11px; font-weight:700; color:#2DD4BF; text-transform:uppercase; letter-spacing:0.04em;">Total Laporan Kampus</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ total_kampus }}</div>
-      <div style="height:3px; width:42px; background:#3B66F5; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#2DD4BF; border-radius:99px; margin-top:8px;"></div>
     </a>
     <a href="{% url 'dashboard' %}?status=dilaporkan" class="ambient-amber" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#FB923C; text-transform:uppercase; letter-spacing:0.04em;">Perlu Penanganan</div>
+      <div style="font-size:11px; font-weight:700; color:#A3E635; text-transform:uppercase; letter-spacing:0.04em;">Perlu Penanganan</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ aktif }}</div>
-      <div style="height:3px; width:42px; background:#EA582D; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#A3E635; border-radius:99px; margin-top:8px;"></div>
     </a>
     <a href="{% url 'dashboard' %}?status=dikerjakan" class="ambient-violet" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#C084FC; text-transform:uppercase; letter-spacing:0.04em;">Sedang Dikerjakan</div>
+      <div style="font-size:11px; font-weight:700; color:#5EEAD4; text-transform:uppercase; letter-spacing:0.04em;">Sedang Dikerjakan</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ aktif }}</div>
-      <div style="height:3px; width:42px; background:#8B5CF6; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#5EEAD4; border-radius:99px; margin-top:8px;"></div>
     </a>
     <a href="{% url 'dashboard' %}?status=selesai" class="ambient-emerald" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#34D399; text-transform:uppercase; letter-spacing:0.04em;">Selesai Bulan Ini</div>
+      <div style="font-size:11px; font-weight:700; color:#10B981; text-transform:uppercase; letter-spacing:0.04em;">Selesai Bulan Ini</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ selesai_bulan }}</div>
       <div style="height:3px; width:42px; background:#10B981; border-radius:99px; margin-top:8px;"></div>
     </a>
     {% elif user.is_authenticated %}
     <a href="{% url 'laporan_saya' %}" class="ambient-cobalt" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#60A5FA; text-transform:uppercase; letter-spacing:0.04em;">Laporan Saya</div>
+      <div style="font-size:11px; font-weight:700; color:#2DD4BF; text-transform:uppercase; letter-spacing:0.04em;">Laporan Saya</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ user_stats.total }}</div>
-      <div style="height:3px; width:42px; background:#3B66F5; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#2DD4BF; border-radius:99px; margin-top:8px;"></div>
     </a>
     <a href="{% url 'laporan_saya' %}?status=dikerjakan" class="ambient-amber" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#FB923C; text-transform:uppercase; letter-spacing:0.04em;">Dalam Proses</div>
+      <div style="font-size:11px; font-weight:700; color:#84CC16; text-transform:uppercase; letter-spacing:0.04em;">Dalam Proses</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ user_stats.proses }}</div>
-      <div style="height:3px; width:42px; background:#EA582D; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#84CC16; border-radius:99px; margin-top:8px;"></div>
     </a>
     <a href="{% url 'selesai' %}" class="ambient-emerald" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#34D399; text-transform:uppercase; letter-spacing:0.04em;">Terselesaikan</div>
+      <div style="font-size:11px; font-weight:700; color:#10B981; text-transform:uppercase; letter-spacing:0.04em;">Terselesaikan</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ user_stats.selesai }}</div>
       <div style="height:3px; width:42px; background:#10B981; border-radius:99px; margin-top:8px;"></div>
     </a>
     <a href="{% url 'didukung_saya' %}" class="ambient-plum" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px; text-decoration:none; color:var(--ink); transition:all 0.2s ease; display:block;">
-      <div style="font-size:11px; font-weight:700; color:#F472B6; text-transform:uppercase; letter-spacing:0.04em;">Didukung Saya</div>
+      <div style="font-size:11px; font-weight:700; color:#0D9488; text-transform:uppercase; letter-spacing:0.04em;">Didukung Saya</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ user_stats.didukung }}</div>
-      <div style="height:3px; width:42px; background:#DB2777; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#2DD4BF; border-radius:99px; margin-top:8px;"></div>
     </a>
     {% else %}
     <div class="ambient-cobalt" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px;">
-      <div style="font-size:11px; font-weight:700; color:#60A5FA; text-transform:uppercase; letter-spacing:0.04em;">Total Laporan</div>
+      <div style="font-size:11px; font-weight:700; color:#2DD4BF; text-transform:uppercase; letter-spacing:0.04em;">Total Laporan</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ total_kampus }}</div>
-      <div style="height:3px; width:42px; background:#3B66F5; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#2DD4BF; border-radius:99px; margin-top:8px;"></div>
     </div>
     <div class="ambient-amber" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px;">
-      <div style="font-size:11px; font-weight:700; color:#FB923C; text-transform:uppercase; letter-spacing:0.04em;">Sedang Dikerjakan</div>
+      <div style="font-size:11px; font-weight:700; color:#84CC16; text-transform:uppercase; letter-spacing:0.04em;">Sedang Dikerjakan</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ aktif }}</div>
-      <div style="height:3px; width:42px; background:#EA582D; border-radius:99px; margin-top:8px;"></div>
+      <div style="height:3px; width:42px; background:#84CC16; border-radius:99px; margin-top:8px;"></div>
     </div>
     <div class="ambient-emerald" style="border:1px solid var(--ln); padding:16px 18px; border-radius:16px;">
-      <div style="font-size:11px; font-weight:700; color:#34D399; text-transform:uppercase; letter-spacing:0.04em;">Selesai Bulan Ini</div>
+      <div style="font-size:11px; font-weight:700; color:#10B981; text-transform:uppercase; letter-spacing:0.04em;">Selesai Bulan Ini</div>
       <div style="font-size:28px; font-weight:800; margin-top:4px; color:var(--ink);">{{ selesai_bulan }}</div>
       <div style="height:3px; width:42px; background:#10B981; border-radius:99px; margin-top:8px;"></div>
     </div>
@@ -578,7 +578,7 @@
 {% if pengumuman_list and show_banner %}
 <div style="margin-bottom: 24px;">
   {% for p in pengumuman_list %}
-  <div class="card {% if p.tipe == 'darurat' %}ambient-amber{% elif p.tipe == 'pemeliharaan' %}ambient-plum{% else %}ambient-cobalt{% endif %}" style="margin-bottom:10px; border-left: 5px solid {% if p.tipe == 'darurat' %}#EF4444{% elif p.tipe == 'pemeliharaan' %}#C026D3{% else %}#3B66F5{% endif %}; padding:16px 20px;">
+  <div class="card {% if p.tipe == 'darurat' %}ambient-amber{% elif p.tipe == 'pemeliharaan' %}ambient-plum{% else %}ambient-cobalt{% endif %}" style="margin-bottom:10px; border-left: 5px solid {% if p.tipe == 'darurat' %}#EF4444{% elif p.tipe == 'pemeliharaan' %}#A3E635{% else %}#2DD4BF{% endif %}; padding:16px 20px;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
       <div style="flex:1;">
         <span class="badge {% if p.tipe == 'darurat' %}notice-badge-darurat{% elif p.tipe == 'pemeliharaan' %}notice-badge-pemeliharaan{% else %}notice-badge-info{% endif %}" style="margin-bottom:6px;">
