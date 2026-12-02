@@ -328,6 +328,141 @@
   background: #FFFFFF;
   border-top-color: rgba(15, 23, 42, 0.1);
 }
+
+/* NEW REPORT CARD SPLIT LAYOUT */
+.report-card-split {
+  display: flex;
+  gap: 22px;
+  align-items: stretch;
+  padding: 22px;
+  scroll-margin-top: 90px;
+}
+.report-media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 176px;
+  flex-shrink: 0;
+}
+.report-slot {
+  position: relative;
+  height: 110px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.report-slot.has-photo {
+  cursor: pointer;
+}
+.report-slot.has-photo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.report-slot.has-photo:hover .photo-thumb {
+  transform: scale(1.06);
+}
+.report-slot.has-photo:hover .photo-hover-zoom {
+  opacity: 1;
+}
+.report-slot-before {
+  background: rgba(239, 68, 68, 0.09);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  color: #F87171;
+}
+[data-theme="light"] .report-slot-before {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: rgba(239, 68, 68, 0.22);
+  color: #DC2626;
+}
+.report-slot-after {
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  color: #34D399;
+}
+[data-theme="light"] .report-slot-after {
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(16, 185, 129, 0.22);
+  color: #059669;
+}
+.report-slot-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  background: rgba(17, 17, 23, 0.88);
+  color: #FAFAFA;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+[data-theme="light"] .report-slot-pill {
+  background: rgba(255, 255, 255, 0.95);
+  color: #09090B;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.report-content-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.report-staff-update {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #D1FAE5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+[data-theme="light"] .report-staff-update {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.22);
+  color: #065F46;
+}
+.report-detail-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #60A5FA;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 0.15s ease;
+}
+.report-detail-link:hover {
+  opacity: 0.85;
+}
+[data-theme="light"] .report-detail-link {
+  color: #2563EB;
+}
+@media (max-width: 720px) {
+  .report-card-split {
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+  }
+  .report-media-col {
+    width: 100%;
+    flex-direction: row;
+  }
+  .report-slot {
+    flex: 1;
+    height: 104px;
+  }
+}
 </style>
 <!-- WELCOME BANNER UTAMA (HANYA DITAMPILKAN DI BERANDA UTAMA) -->
 {% if show_banner %}
@@ -574,161 +709,119 @@
 <!-- DAFTAR FEED KARTU LAPORAN -->
 <div style="display:flex; flex-direction:column; gap:16px;">
   {% for l in laporan_list %}
-  <div id="laporan-{{ l.pk }}" class="card card-hover" style="scroll-margin-top: 90px; padding:20px; border-left: 5px solid {% if l.status == 'selesai' %}#059669{% elif l.status == 'dikerjakan' %}#D97706{% elif l.status == 'diverifikasi' %}#2563EB{% else %}#94A3B8{% endif %};">
-    
-    <!-- Top Bar: Tags & Status -->
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <span class="pill skor" style="font-size:11px;">Skor {{ l.skor }}</span>
-        <span class="badge urgensi-{{ l.urgensi }}">Urgensi {{ l.get_urgensi_display }}</span>
-        <span class="badge badge-kategori">{{ l.get_kategori_display }}</span>
-        <span class="pill s-{{ l.status }}">{{ l.get_status_display }}</span>
-        {% if l.foto and l.foto_perbaikan %}
-        <span class="badge badge-foto-duo">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          2 Foto (Sebelum & Sesudah)
-        </span>
-        {% elif l.foto or l.foto_perbaikan %}
-        <span class="badge badge-foto-single">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-          1 Foto Bukti
-        </span>
-        {% endif %}
-        {% if l.is_anonim %}
-        <span class="badge" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#94A3B8;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Anonim
-        </span>
-        {% endif %}
-      </div>
+  <div id="laporan-{{ l.pk }}" class="card card-hover report-card-split">
 
-      <div class="mu" style="font-size:12px; font-weight:500; display:inline-flex; align-items:center; gap:4px;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        {{ l.dibuat|date:"d M Y, H:i" }}
-        {% if l.target_selesai %}&nbsp;•&nbsp; <strong style="color:var(--ink);">Target: {{ l.target_selesai|date:"d M Y" }}</strong>{% endif %}
-      </div>
-    </div>
-
-    <!-- Main Content & Photo Gallery -->
-    <div style="display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;">
-      
-      <!-- Photos Gallery Preview (Dapat diklik untuk Zoom Lightbox) -->
-      {% if l.foto or l.foto_perbaikan %}
-      <div class="photo-gallery-preview">
-        {% if l.foto %}
-        <div class="photo-thumb-wrapper" onclick="openLightbox('{{ l.foto.url }}', '{{ l.judul|escapejs }}', 'Kondisi Awal (Pelapor)', '{{ l.lokasi.nama|escapejs }}, {{ l.lokasi.gedung|escapejs }}', '{% url 'detail' l.pk %}')" title="Klik untuk melihat foto lebih besar">
-          <div class="photo-badge badge-awal">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:2px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            Kondisi Awal
-          </div>
-          <img src="{{ l.foto.url }}" alt="Foto: {{ l.judul }}" class="photo-thumb">
-          <div class="photo-hover-zoom">
-            <span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-              Perbesar
-            </span>
-          </div>
-        </div>
-        {% endif %}
-
-        {% if l.foto_perbaikan %}
-        <div class="photo-thumb-wrapper" onclick="openLightbox('{{ l.foto_perbaikan.url }}', '{{ l.judul|escapejs }}', 'Hasil Perbaikan Staf', '{{ l.lokasi.nama|escapejs }}, {{ l.lokasi.gedung|escapejs }}', '{% url 'detail' l.pk %}')" title="Klik untuk melihat foto lebih besar">
-          <div class="photo-badge badge-selesai">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Hasil Perbaikan
-          </div>
-          <img src="{{ l.foto_perbaikan.url }}" alt="Foto Perbaikan: {{ l.judul }}" class="photo-thumb thumb-success">
-          <div class="photo-hover-zoom">
-            <span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:3px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-              Perbesar
-            </span>
-          </div>
-        </div>
-        {% endif %}
+    <!-- KOLOM KIRI: SEBELUM & SESUDAH -->
+    <div class="report-media-col">
+      <!-- Kotak Sebelum -->
+      {% if l.foto %}
+      <div class="report-slot report-slot-before has-photo" onclick="openLightbox('{{ l.foto.url }}', '{{ l.judul|escapejs }}', 'Sebelum (Pelapor)', '{{ l.lokasi.nama|escapejs }}, {{ l.lokasi.gedung|escapejs }}', '{% url 'detail' l.pk %}')" title="Klik untuk memperbesar foto sebelum">
+        <span class="report-slot-pill">Sebelum</span>
+        <img src="{{ l.foto.url }}" alt="Sebelum: {{ l.judul }}" class="photo-thumb">
+        <div class="photo-hover-zoom"><span>Perbesar</span></div>
       </div>
       {% else %}
-      <div class="photo-thumb-placeholder" title="Tidak ada foto lampiran">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-        <span style="font-size:11px; font-weight:600; margin-top:4px;">Tanpa Foto</span>
+      <div class="report-slot report-slot-before" title="Belum ada foto kondisi awal">
+        <span class="report-slot-pill">Sebelum</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       </div>
       {% endif %}
 
-      <!-- Text Content -->
-      <div style="flex:1; min-width:260px;">
-        <h3 style="margin:0 0 6px; font-size:18px; line-height:1.3;">
-          <a href="{% url 'detail' l.pk %}" class="feed-card-title">{{ l.judul }}</a>
-        </h3>
-
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; font-size:13px; color:var(--mu);">
-          <span style="display:inline-flex; align-items:center; gap:3px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <strong style="color:var(--ink-secondary);">{{ l.lokasi.nama }}</strong> ({{ l.lokasi.gedung }})
-          </span>
-          <span>•</span>
-          <span style="display:inline-flex; align-items:center; gap:3px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Pelapor: <strong style="color:var(--ink);">{{ l.pelapor_display }}</strong>
-          </span>
-        </div>
-
-        <p style="margin:0; font-size:14px; color:var(--ink); opacity:0.9; line-height:1.6;">
-          {{ l.deskripsi|truncatechars:180 }}
-        </p>
-
-        <!-- Informasi Penanganan Petugas Jika Ada -->
-        {% if l.catatan_perbaikan %}
-        <div style="margin-top:10px; padding:10px 14px; background:rgba(16, 185, 129, 0.15); border:1px solid rgba(16, 185, 129, 0.35); border-radius:10px; font-size:13px; color:#A7F3D0; backdrop-filter:blur(8px);">
-          <strong style="display:inline-flex; align-items:center; gap:4px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            Update Petugas:
-          </strong> 
-          {{ l.catatan_perbaikan }}
-          {% if l.petugas %}<span style="color:#6EE7B7;"> (oleh {{ l.petugas.username }})</span>{% endif %}
-        </div>
-        {% endif %}
+      <!-- Kotak Sesudah -->
+      {% if l.foto_perbaikan %}
+      <div class="report-slot report-slot-after has-photo" onclick="openLightbox('{{ l.foto_perbaikan.url }}', '{{ l.judul|escapejs }}', 'Sesudah (Hasil Perbaikan)', '{{ l.lokasi.nama|escapejs }}, {{ l.lokasi.gedung|escapejs }}', '{% url 'detail' l.pk %}')" title="Klik untuk memperbesar foto sesudah">
+        <span class="report-slot-pill">Sesudah</span>
+        <img src="{{ l.foto_perbaikan.url }}" alt="Sesudah: {{ l.judul }}" class="photo-thumb">
+        <div class="photo-hover-zoom"><span>Perbesar</span></div>
       </div>
-
+      {% else %}
+      <div class="report-slot report-slot-after" title="Belum ada foto hasil perbaikan">
+        <span class="report-slot-pill">Sesudah</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      {% endif %}
     </div>
 
-    <!-- Bottom Action Bar (Dukung, Diskusi, Detail) -->
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--ln);">
-      
-      <!-- Quick Support / Upvote Button -->
-      <div style="display:flex; gap:10px; align-items:center;">
-        {% if user.is_authenticated %}
-        <form method="post" action="{% url 'dukung' l.pk %}" style="margin:0;">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}#laporan-{{ l.pk }}">
-          <button type="submit" class="btn sm {% if l.id in supported_ids %}btn-lime{% else %}alt{% endif %}" style="height:36px; padding:0 14px; border-radius:10px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
-            {% if l.id in supported_ids %}Didukung{% else %}Saya juga mengalami{% endif %}
-            <span class="supported-count-badge">
-              {{ l.pendukung.count }}
-            </span>
-          </button>
-        </form>
-        {% else %}
-        <a href="{% url 'login' %}" class="btn sm alt" style="height:36px; padding:0 14px; border-radius:10px;" title="Masuk untuk mendukung laporan">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
-          Dukung ({{ l.pendukung.count }})
-        </a>
+    <!-- KOLOM KANAN: DETAIL LAPORAN -->
+    <div class="report-content-col">
+      <!-- Baris Atas: Kategori Uppercase & Badges -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--mu);">
+          {{ l.get_kategori_display }}
+        </span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="pill skor" style="font-size:11px; background:#09090B; color:#FFFFFF; border-color:rgba(255,255,255,0.16);">Skor {{ l.skor }}</span>
+          <span class="badge urgensi-{{ l.urgensi }}" style="border-radius:999px; padding:4px 10px;">Urgensi {{ l.get_urgensi_display }}</span>
+          <span class="pill s-{{ l.status }}" style="font-size:11px;">{{ l.get_status_display }}</span>
+        </div>
+      </div>
+
+      <!-- Judul -->
+      <h3 style="margin:2px 0 8px; font-size:19px; font-weight:800; line-height:1.3; letter-spacing:-0.015em;">
+        <a href="{% url 'detail' l.pk %}" class="feed-card-title">{{ l.judul }}</a>
+      </h3>
+
+      <!-- Lokasi, Pelapor, Waktu -->
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px; font-size:13px; color:var(--mu);">
+        <span style="display:inline-flex; align-items:center; gap:4px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <strong style="color:var(--ink);">{{ l.lokasi.nama }}</strong>
+          <span>{{ l.lokasi.gedung }}</span>
+        </span>
+        <span>&bull;</span>
+        <span>{{ l.pelapor_display }}</span>
+        <span>&bull;</span>
+        <span>{{ l.dibuat|date:"d M Y, H:i" }}</span>
+        {% if l.target_selesai %}
+        <span>&bull;</span>
+        <strong style="color:var(--ink);">Target: {{ l.target_selesai|date:"d M Y" }}</strong>
         {% endif %}
-
-        <!-- Comments Counter Link -->
-        <a href="{% url 'detail' l.pk %}#komentar" class="btn sm alt" style="height:36px; padding:0 12px; border-radius:10px; color:var(--ink-secondary);">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          {{ l.komentar.count }} Tanggapan
-        </a>
       </div>
 
-      <!-- Detail Link -->
-      <div>
-        <a href="{% url 'detail' l.pk %}" class="btn sm alt" style="height:36px; padding:0 16px; border-radius:10px; font-weight:600;">
-          Lihat Perkembangan →
+      <!-- Deskripsi -->
+      <p style="margin:0; font-size:14px; color:var(--ink-secondary); opacity:0.9; line-height:1.55;">
+        {{ l.deskripsi|truncatechars:190 }}
+      </p>
+
+      <!-- Update Petugas -->
+      {% if l.catatan_perbaikan %}
+      <div class="report-staff-update">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <div>
+          <strong style="color:#10B981;">Update petugas:</strong> {{ l.catatan_perbaikan }}{% if l.petugas %} <span style="opacity:0.75;">(oleh {{ l.petugas.username }})</span>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Baris Aksi Bawah -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:14px; border-top:1px solid var(--ln); margin-top:16px;">
+        <div style="display:flex; gap:10px; align-items:center;">
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'dukung' l.pk %}" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}#laporan-{{ l.pk }}">
+            <button type="submit" class="btn sm {% if l.id in supported_ids %}btn-lime{% else %}alt{% endif %}" style="height:36px; padding:0 14px; border-radius:10px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
+              {% if l.id in supported_ids %}Didukung &middot; {{ l.pendukung.count }}{% else %}Dukung &middot; {{ l.pendukung.count }}{% endif %}
+            </button>
+          </form>
+          {% else %}
+          <a href="{% url 'login' %}" class="btn sm alt" style="height:36px; padding:0 14px; border-radius:10px;" title="Masuk untuk mendukung laporan">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
+            Dukung &middot; {{ l.pendukung.count }}
+          </a>
+          {% endif %}
+
+          <a href="{% url 'detail' l.pk %}#komentar" class="btn sm alt" style="height:36px; padding:0 14px; border-radius:10px; color:var(--ink-secondary);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px; margin-right:4px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            {{ l.komentar.count }} Tanggapan
+          </a>
+        </div>
+
+        <a href="{% url 'detail' l.pk %}" class="report-detail-link">
+          Lihat perkembangan &rarr;
         </a>
       </div>
-
     </div>
 
   </div>
