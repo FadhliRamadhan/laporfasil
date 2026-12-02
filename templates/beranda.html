@@ -504,6 +504,9 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Buat Laporan Baru
       </a>
+      <a href="{% url 'daftar_laporan' %}" class="btn alt">
+        Lihat Semua Laporan
+      </a>
       {% endif %}
     </div>
   </div>
@@ -578,7 +581,7 @@
 {% if pengumuman_list and show_banner %}
 <div style="margin-bottom: 24px;">
   {% for p in pengumuman_list %}
-  <div class="card {% if p.tipe == 'darurat' %}ambient-amber{% elif p.tipe == 'pemeliharaan' %}ambient-plum{% else %}ambient-cobalt{% endif %}" style="margin-bottom:10px; border-left: 5px solid {% if p.tipe == 'darurat' %}#EF4444{% elif p.tipe == 'pemeliharaan' %}#A3E635{% else %}#2DD4BF{% endif %}; padding:16px 20px;">
+  <div class="card {% if p.tipe == 'darurat' %}ambient-amber{% elif p.tipe == 'pemeliharaan' %}ambient-plum{% else %}ambient-cobalt{% endif %}" style="margin-bottom:10px; padding:16px 20px;">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
       <div style="flex:1;">
         <span class="badge {% if p.tipe == 'darurat' %}notice-badge-darurat{% elif p.tipe == 'pemeliharaan' %}notice-badge-pemeliharaan{% else %}notice-badge-info{% endif %}" style="margin-bottom:6px;">
@@ -595,12 +598,13 @@
 </div>
 {% endif %}
 
+{% if not is_beranda %}
 <!-- ANCHOR TARGET UNTUK INSTANT SCROLL KE BAGIAN DAFTAR -->
 <div id="daftar-laporan" style="scroll-margin-top: 90px;"></div>
 
 <!-- TAB NAVIGASI PENGGUNA (CLEAN ICONS) -->
 <div class="feed-tabs-nav">
-  <a href="{% url 'beranda' %}#daftar-laporan" class="feed-tab {% if mode == 'semua' %}active{% endif %}">
+  <a href="{% url 'daftar_laporan' %}" class="feed-tab {% if mode == 'semua' %}active{% endif %}">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
     Semua Laporan
   </a>
@@ -834,11 +838,12 @@
     <p class="mu" style="margin:0 0 20px; font-size:14px;">Tidak ditemukan laporan yang sesuai dengan tab, kategori, atau kata kunci pencarian Anda.</p>
     <div style="display:flex; gap:10px; justify-content:center;">
       <a href="{% url 'buat' %}" class="btn sm">Buat Laporan Baru</a>
-      <a href="{% url 'beranda' %}" class="btn sm alt">Tampilkan Semua Laporan</a>
+      <a href="{% url 'daftar_laporan' %}" class="btn sm alt">Tampilkan Semua Laporan</a>
     </div>
   </div>
   {% endfor %}
 </div>
+{% endif %}
 
 <!-- LIGHTBOX MODAL UNTUK PREVIEW FOTO PENUH (GLASSMORPHISM) -->
 <div id="photoLightbox" class="lightbox-modal" onclick="closeLightbox(event)">

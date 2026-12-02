@@ -161,7 +161,7 @@
   <h2 style="font-size: 18px; margin: 0 0 14px;">Akses Cepat Halaman</h2>
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 28px;">
     
-    <a href="{% url 'laporan_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #2DD4BF; display: flex; align-items: center; justify-content: space-between;">
+    <a href="{% url 'laporan_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; display: flex; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: #2DD4BF;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
@@ -174,7 +174,7 @@
       <span style="color: var(--primary); font-weight: bold;">&rarr;</span>
     </a>
 
-    <a href="{% url 'didukung_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #A3E635; display: flex; align-items: center; justify-content: space-between;">
+    <a href="{% url 'didukung_saya' %}" class="card card-hover" style="text-decoration: none; padding: 18px; display: flex; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface-subtle); display: flex; align-items: center; justify-content: center; color: #84CC16;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
@@ -187,7 +187,7 @@
       <span style="color: var(--primary); font-weight: bold;">&rarr;</span>
     </a>
 
-    <a href="{% url 'buat' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #10B981; display: flex; align-items: center; justify-content: space-between;">
+    <a href="{% url 'buat' %}" class="card card-hover" style="text-decoration: none; padding: 18px; display: flex; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--success-light); display: flex; align-items: center; justify-content: center; color: var(--success);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -201,7 +201,7 @@
     </a>
 
     {% if user.is_staff %}
-    <a href="{% url 'dashboard' %}" class="card card-hover" style="text-decoration: none; padding: 18px; border-left: 4px solid #F59E0B; display: flex; align-items: center; justify-content: space-between;">
+    <a href="{% url 'dashboard' %}" class="card card-hover" style="text-decoration: none; padding: 18px; display: flex; align-items: center; justify-content: space-between;">
       <div style="display: flex; align-items: center; gap: 12px;">
         <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--warning-light); display: flex; align-items: center; justify-content: center; color: var(--warning);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>

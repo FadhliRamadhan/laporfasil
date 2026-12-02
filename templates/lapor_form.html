@@ -2,9 +2,72 @@
 {% block title %}Buat Laporan - LaporFasil{% endblock %}
 
 {% block content %}
+<style>
+.lapor-badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(190, 242, 100, 0.12);
+  border: 1px solid rgba(190, 242, 100, 0.3);
+  padding: 4px 14px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #BEF264;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+[data-theme="light"] .lapor-badge-top {
+  background: #EAF0EC;
+  border-color: rgba(13, 148, 136, 0.28);
+  color: #0F766E;
+}
+.lapor-form-card {
+  padding: 28px;
+  background: radial-gradient(ellipse 85% 60% at 80% 110%, rgba(45, 212, 191, 0.16), rgba(163, 230, 53, 0.08) 50%, transparent 78%), var(--card-bg);
+  border: 1px solid var(--ln);
+}
+[data-theme="light"] .lapor-form-card {
+  background: radial-gradient(ellipse 85% 60% at 80% 110%, rgba(45, 212, 191, 0.1), rgba(163, 230, 53, 0.08) 50%, transparent 78%), #FFFFFF;
+}
+.lapor-form-card input[type="text"],
+.lapor-form-card select,
+.lapor-form-card textarea {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--input-text);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+.lapor-form-card input[type="text"]:focus,
+.lapor-form-card select:focus,
+.lapor-form-card textarea:focus {
+  border-color: #BEF264;
+  box-shadow: 0 0 0 3px rgba(190, 242, 100, 0.18);
+}
+[data-theme="light"] .lapor-form-card input[type="text"]:focus,
+[data-theme="light"] .lapor-form-card select:focus,
+[data-theme="light"] .lapor-form-card textarea:focus {
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+.lapor-form-card input[type="file"] {
+  padding: 10px 12px;
+  border: 1px dashed rgba(45, 212, 191, 0.4);
+  background: rgba(45, 212, 191, 0.05);
+  border-radius: 12px;
+  color: var(--mu);
+}
+</style>
+
 <div style="max-width: 640px; margin: auto;">
-  <h1 style="margin-bottom: 8px;">Buat Laporan Kampus</h1>
-  <p class="mu" style="margin-bottom: 20px;">Laporkan fasilitas rusak, tempat kotor/sampah, potensi bahaya keamanan, atau kendala sarana lainnya di kampus.</p>
+  <div class="lapor-badge-top">
+    <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor;"></span>
+    Formulir Aspirasi &amp; Pelaporan
+  </div>
+  <h1 style="margin: 0 0 8px;">Buat Laporan Kampus</h1>
+  <p class="mu" style="margin-bottom: 22px;">Laporkan fasilitas rusak, tempat kotor/sampah, potensi bahaya keamanan, atau kendala sarana lainnya di kampus.</p>
 
   {% if duplikat %}
   <div class="warn">
@@ -27,14 +90,14 @@
         <input type="hidden" name="{{ field.name }}" value="{{ field.value|default:'' }}">
         {% endif %}
       {% endfor %}
-      <button name="tetap_kirim" value="1" class="btn sm alt" style="border: 1px solid #D97706; color: #B45309;">
+      <button name="tetap_kirim" value="1" class="btn sm alt" style="border: 1px solid rgba(245, 158, 11, 0.5); color: #F59E0B;">
         Tetap kirim laporan baru ini
       </button>
     </form>
   </div>
   {% endif %}
 
-  <form method="post" enctype="multipart/form-data" class="card" style="padding: 24px;">
+  <form method="post" enctype="multipart/form-data" class="card lapor-form-card">
     {% csrf_token %}
     
     {{ form.as_p }}
@@ -55,8 +118,8 @@
     </datalist>
 
     <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center;">
-      <button type="submit" class="btn" style="flex: 1;">Kirim Laporan</button>
-      <a href="{% url 'beranda' %}" class="btn alt" style="border: 1px solid var(--ln);">Batal</a>
+      <button type="submit" class="btn btn-primary" style="flex: 1;">Kirim Laporan</button>
+      <a href="{% url 'beranda' %}" class="btn alt">Batal</a>
     </div>
   </form>
 </div>

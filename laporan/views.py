@@ -119,6 +119,16 @@ def beranda(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("dashboard")
     ctx = _ambil_laporan_data(request, mode="semua")
+    ctx["is_beranda"] = True
+    return render(request, "beranda.html", ctx)
+
+
+def daftar_laporan(request):
+    if request.user.is_authenticated and request.user.is_staff:
+        return redirect("dashboard")
+    ctx = _ambil_laporan_data(request, mode="semua")
+    ctx["show_banner"] = False
+    ctx["is_beranda"] = False
     return render(request, "beranda.html", ctx)
 
 

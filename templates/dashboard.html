@@ -30,32 +30,32 @@
 
 <!-- STATISTIK KARTU UTAMA -->
 <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:24px;">
-  <a href="{% url 'dashboard' %}" class="card card-hover ambient-cobalt" style="text-decoration:none; color:inherit; border-left:4px solid #2DD4BF; display:block;">
+  <a href="{% url 'dashboard' %}" class="card card-hover ambient-cobalt" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Total Laporan</p>
     <p class="num" style="color:var(--ink);">{{ total_n }}</p>
     <small class="mu">{{ aktif_n }} aktif saat ini</small>
   </a>
-  <a href="{% url 'dashboard' %}?status=dilaporkan" class="card card-hover ambient-violet" style="text-decoration:none; color:inherit; border-left:4px solid #5EEAD4; display:block;">
+  <a href="{% url 'dashboard' %}?status=dilaporkan" class="card card-hover ambient-violet" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Perlu Penanganan</p>
     <p class="num" style="color:var(--ink);">{{ dilaporkan_n }}</p>
     <small class="mu">Status Dilaporkan</small>
   </a>
-  <a href="{% url 'dashboard' %}?status=dikerjakan" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; border-left:4px solid #A3E635; display:block;">
+  <a href="{% url 'dashboard' %}?status=dikerjakan" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Sedang Dikerjakan</p>
     <p class="num" style="color:#84CC16;">{{ dikerjakan_n }}</p>
     <small class="mu">Dalam proses teknisi/CS</small>
   </a>
-  <a href="{% url 'dashboard' %}?status=selesai" class="card card-hover ambient-emerald" style="text-decoration:none; color:inherit; border-left:4px solid #10B981; display:block;">
+  <a href="{% url 'dashboard' %}?status=selesai" class="card card-hover ambient-emerald" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Selesai Diperbaiki</p>
     <p class="num" style="color:#10B981;">{{ selesai_n }}</p>
     <small class="mu">Kondisi normal</small>
   </a>
-  <a href="{% url 'dashboard' %}?urgensi=3" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; border-left:4px solid #EF4444; display:block;">
+  <a href="{% url 'dashboard' %}?urgensi=3" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Prioritas Mendesak</p>
     <p class="num" style="color:#EF4444;">{{ mendesak_n }}</p>
     <small class="mu">Skor prioritas &ge; 80</small>
   </a>
-  <div class="card ambient-plum" style="border-left:4px solid #2DD4BF;">
+  <div class="card ambient-plum">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Rata-rata Waktu</p>
     <p class="num" style="color:var(--ink);">{{ rata }} <span style="font-size:15px; font-weight:500;">hari</span></p>
     <small class="mu">Durasi penanganan</small>
@@ -120,7 +120,7 @@
 
 <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:32px;">
   {% for l in laporan_list %}
-  <div class="card" style="padding:18px; border-left: 5px solid {% if l.status == 'selesai' %}#059669{% elif l.status == 'dikerjakan' %}#D97706{% elif l.status == 'diverifikasi' %}#2F5BEA{% else %}#9CA3AF{% endif %};">
+  <div class="card" style="padding:18px;">
     
     <!-- Header Kartu -->
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
