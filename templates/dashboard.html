@@ -30,34 +30,34 @@
 
 <!-- STATISTIK KARTU UTAMA -->
 <div class="grid" style="grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:24px;">
-  <a href="{% url 'dashboard' %}" class="card card-hover" style="text-decoration:none; color:inherit; border-left:4px solid #38BDF8; display:block;">
+  <a href="{% url 'dashboard' %}" class="card card-hover ambient-cobalt" style="text-decoration:none; color:inherit; border-left:4px solid #3B66F5; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Total Laporan</p>
-    <p class="num" style="color:#38BDF8;">{{ total_n }}</p>
+    <p class="num" style="color:var(--ink);">{{ total_n }}</p>
     <small class="mu">{{ aktif_n }} aktif saat ini</small>
   </a>
-  <a href="{% url 'dashboard' %}?status=dilaporkan" class="card card-hover" style="text-decoration:none; color:inherit; border-left:4px solid #94A3B8; display:block;">
+  <a href="{% url 'dashboard' %}?status=dilaporkan" class="card card-hover ambient-violet" style="text-decoration:none; color:inherit; border-left:4px solid #8B5CF6; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Perlu Penanganan</p>
     <p class="num" style="color:var(--ink);">{{ dilaporkan_n }}</p>
     <small class="mu">Status Dilaporkan</small>
   </a>
-  <a href="{% url 'dashboard' %}?status=dikerjakan" class="card card-hover" style="text-decoration:none; color:inherit; border-left:4px solid #F59E0B; display:block;">
+  <a href="{% url 'dashboard' %}?status=dikerjakan" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; border-left:4px solid #EA582D; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Sedang Dikerjakan</p>
-    <p class="num" style="color:#F59E0B;">{{ dikerjakan_n }}</p>
+    <p class="num" style="color:#FB923C;">{{ dikerjakan_n }}</p>
     <small class="mu">Dalam proses teknisi/CS</small>
   </a>
-  <a href="{% url 'dashboard' %}?status=selesai" class="card card-hover" style="text-decoration:none; color:inherit; border-left:4px solid #10B981; display:block;">
+  <a href="{% url 'dashboard' %}?status=selesai" class="card card-hover ambient-emerald" style="text-decoration:none; color:inherit; border-left:4px solid #10B981; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Selesai Diperbaiki</p>
     <p class="num" style="color:#10B981;">{{ selesai_n }}</p>
     <small class="mu">Kondisi normal</small>
   </a>
-  <a href="{% url 'dashboard' %}?urgensi=3" class="card card-hover" style="text-decoration:none; color:inherit; border-left:4px solid #EF4444; display:block;">
+  <a href="{% url 'dashboard' %}?urgensi=3" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; border-left:4px solid #EF4444; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Prioritas Mendesak</p>
     <p class="num" style="color:#EF4444;">{{ mendesak_n }}</p>
     <small class="mu">Skor prioritas &ge; 80</small>
   </a>
-  <div class="card" style="border-left:4px solid #38BDF8;">
+  <div class="card ambient-plum" style="border-left:4px solid #C026D3;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Rata-rata Waktu</p>
-    <p class="num" style="color:#38BDF8;">{{ rata }} <span style="font-size:15px; font-weight:500;">hari</span></p>
+    <p class="num" style="color:var(--ink);">{{ rata }} <span style="font-size:15px; font-weight:500;">hari</span></p>
     <small class="mu">Durasi penanganan</small>
   </div>
 </div>
@@ -133,7 +133,7 @@
       </div>
       <div class="mu" style="font-size:13px;">
         ID #{{ l.pk }} &nbsp;&bull;&nbsp; {{ l.pendukung.count }} warga mendukung
-        {% if l.target_selesai %}&nbsp;&bull;&nbsp; <span style="color:#0284C7; font-weight:600;">Target: {{ l.target_selesai|date:"d M Y" }}</span>{% endif %}
+        {% if l.target_selesai %}&nbsp;&bull;&nbsp; <span style="color:var(--primary); font-weight:600;">Target: {{ l.target_selesai|date:"d M Y" }}</span>{% endif %}
       </div>
     </div>
 
@@ -298,7 +298,7 @@
           <strong style="font-size:13px; color:var(--ink); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ p.judul }}</strong>
           <small class="mu" style="font-size:11px;">{{ p.get_tipe_display }} &bull; {{ p.dibuat|date:"d M Y" }}</small>
         </div>
-        <a href="{% url 'edit_pengumuman' p.pk %}" style="font-size:12px; color:#38BDF8; text-decoration:none; font-weight:600; flex-shrink:0;">Edit</a>
+        <a href="{% url 'edit_pengumuman' p.pk %}" style="font-size:12px; color:var(--primary); text-decoration:none; font-weight:600; flex-shrink:0;">Edit</a>
       </div>
       {% empty %}
       <p class="mu" style="font-size:13px; margin:0;">Belum ada info pemeliharaan terbit.</p>

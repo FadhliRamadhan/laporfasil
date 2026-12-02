@@ -57,7 +57,7 @@
 
 .notice-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.4);
+  border-color: var(--primary-border);
   box-shadow: var(--shadow-md);
 }
 
@@ -70,7 +70,7 @@
 }
 
 .notice-card.type-info {
-  border-left: 4px solid #38BDF8;
+  border-left: 4px solid #3B66F5;
 }
 
 .badge-tag {
@@ -98,9 +98,9 @@
 }
 
 .badge-tag.type-info {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38BDF8;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(59, 102, 245, 0.16);
+  color: #60A5FA;
+  border: 1px solid rgba(59, 102, 245, 0.35);
 }
 
 .badge-status-on {
@@ -146,8 +146,8 @@
 .form-group select:focus,
 .form-group textarea:focus {
   outline: none;
-  border-color: #38BDF8;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+  border-color: var(--primary-border);
+  box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .form-group select option {
@@ -172,9 +172,9 @@
 }
 
 .btn-action-icon:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: #38BDF8;
-  color: #38BDF8;
+  background: var(--btn-alt-hover-bg);
+  border-color: var(--btn-alt-hover-border);
+  color: var(--btn-alt-hover-text);
 }
 
 .btn-action-delete:hover {
@@ -187,8 +187,8 @@
 <!-- HEADER SECTION -->
 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
   <div>
-    <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.25); padding:4px 14px; border-radius:9999px; font-size:12px; font-weight:700; color:#38BDF8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">
-      <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#38BDF8;"></span>
+    <div style="display:inline-flex; align-items:center; gap:8px; background:var(--surface-subtle); border:1px solid var(--ln-dark); padding:4px 14px; border-radius:9999px; font-size:12px; font-weight:700; color:var(--ink); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;">
+      <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#C026D3; box-shadow:0 0 8px rgba(192,38,211,0.7);"></span>
       Manajemen Pemeliharaan Kampus
     </div>
     <h1 style="margin:0 0 6px; font-size:26px;">Publikasi Info Pemeliharaan</h1>

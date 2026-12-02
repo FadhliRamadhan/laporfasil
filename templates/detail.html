@@ -52,7 +52,7 @@
   </div>
 
   {% if l.target_selesai %}
-  <div style="margin: 8px 0 14px; padding: 8px 14px; background:rgba(56, 189, 248, 0.12); border:1px solid rgba(56, 189, 248, 0.35); border-radius:10px; display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#38BDF8; font-weight:600;">
+  <div style="margin: 8px 0 14px; padding: 8px 14px; background:rgba(59, 102, 245, 0.14); border:1px solid rgba(59, 102, 245, 0.3); border-radius:10px; display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); font-weight:600;">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
     <strong>Estimasi Target Selesai:</strong> {{ l.target_selesai|date:"d F Y" }}
   </div>
@@ -194,7 +194,7 @@
 
     <p>
       <label for="foto_p" style="font-weight:600;">Unggah Foto Bukti Hasil Penanganan (Setelah):</label>
-      <input type="file" id="foto_p" name="foto_perbaikan" accept="image/*" style="padding:8px 10px; background:rgba(14, 22, 41, 0.7); border:1px dashed rgba(56, 189, 248, 0.4); color:var(--ink);">
+      <input type="file" id="foto_p" name="foto_perbaikan" accept="image/*" style="padding:8px 10px; background:var(--bg); border:1px dashed var(--ln); color:var(--ink);">
       <small class="mu" style="display:block; margin-top:4px;">Pilih foto bukti setelah perbaikan / pembersihan selesai dilakukan.</small>
     </p>
 

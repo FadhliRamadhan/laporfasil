@@ -18,13 +18,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(96, 165, 250, 0.1);
-  border: 1px solid rgba(96, 165, 250, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 5px 14px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  color: #60A5FA;
+  color: #E4E4E7;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 18px;
@@ -33,11 +33,11 @@
 .auth-box {
   width: 100%;
   max-width: 430px;
-  background: #111622;
+  background: radial-gradient(ellipse 85% 60% at 70% 112%, rgba(176, 38, 120, 0.32), rgba(59, 102, 245, 0.12) 50%, transparent 78%), #111117;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 26px;
   padding: 40px 34px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 50px rgba(96, 165, 250, 0.08);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative;
 }
 
@@ -51,14 +51,14 @@
 
 .auth-subheading {
   font-size: 14px;
-  color: #94A3B8;
+  color: #A1A1AA;
   margin: 0 0 26px;
   line-height: 1.5;
 }
 
 .auth-field {
-  background: #0B0E17;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(9, 9, 13, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
   padding: 10px 16px;
   margin-bottom: 14px;
@@ -66,15 +66,15 @@
 }
 
 .auth-field:focus-within {
-  border-color: #60A5FA;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
-  background: #0D121F;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(192, 38, 211, 0.18);
+  background: #0D0D14;
 }
 
 .auth-label {
   font-size: 11px;
   font-weight: 600;
-  color: #64748B;
+  color: #8E8E9E;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   display: block;
@@ -85,7 +85,7 @@
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
-  color: #F8FAFC !important;
+  color: #FFFFFF !important;
   font-size: 15px !important;
   font-weight: 500 !important;
   width: 100% !important;
@@ -95,13 +95,13 @@
 }
 
 .auth-input::placeholder {
-  color: #475569;
+  color: #52525B;
 }
 
 .btn-auth-primary {
   width: 100%;
-  background: #60A5FA;
-  color: #0B1120;
+  background: #FFFFFF;
+  color: #09090B;
   font-weight: 700;
   font-size: 15px;
   padding: 13px;
@@ -109,7 +109,7 @@
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 18px rgba(96, 165, 250, 0.35);
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,16 +117,16 @@
 }
 
 .btn-auth-primary:hover {
-  background: #38BDF8;
+  background: #E4E4E7;
   transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(96, 165, 250, 0.55);
+  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.24);
 }
 
 .btn-auth-secondary {
   width: 100%;
-  background: #161D2C;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
   font-weight: 600;
   font-size: 14px;
   padding: 12px;
@@ -140,13 +140,13 @@
 }
 
 .btn-auth-secondary:hover {
-  background: #1F293D;
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #FFFFFF;
 }
 
 .auth-skip {
-  color: #64748B;
+  color: #8E8E9E;
   font-size: 13px;
   text-decoration: none;
   text-align: center;
@@ -156,7 +156,7 @@
 }
 
 .auth-skip:hover {
-  color: #94A3B8;
+  color: #FFFFFF;
 }
 
 .auth-error {
@@ -171,69 +171,70 @@
 
 .auth-hints {
   font-size: 11px;
-  color: #64748B;
+  color: #8E8E9E;
   margin-top: 4px;
   line-height: 1.4;
 }
 
 /* LIGHT THEME OVERRIDES */
 [data-theme="light"] .auth-box {
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid rgba(2, 132, 199, 0.2);
-  box-shadow: 0 20px 50px rgba(2, 132, 199, 0.12);
+  background: radial-gradient(ellipse 85% 60% at 70% 112%, rgba(190, 24, 93, 0.1), rgba(59, 102, 245, 0.05) 50%, transparent 78%), #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .auth-badge-top {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: #09090B;
 }
 [data-theme="light"] .auth-heading {
-  color: #0F172A;
+  color: #09090B;
 }
 [data-theme="light"] .auth-subheading {
   color: #64748B;
 }
 [data-theme="light"] .auth-field {
-  background: #F8FAFC;
-  border: 1px solid rgba(2, 132, 199, 0.22);
+  background: #F6F6F9;
+  border: 1px solid rgba(15, 23, 42, 0.12);
 }
 [data-theme="light"] .auth-field:focus-within {
   background: #FFFFFF;
-  border-color: #0284C7;
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+  border-color: #09090B;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
 }
 [data-theme="light"] .auth-label {
-  color: #0369A1;
+  color: #52525B;
 }
 [data-theme="light"] .auth-input {
-  color: #0F172A !important;
+  color: #09090B !important;
 }
 [data-theme="light"] .auth-input::placeholder {
   color: #94A3B8;
 }
 [data-theme="light"] .btn-auth-primary {
-  background: #0284C7;
+  background: #09090B;
   color: #FFFFFF;
-  box-shadow: 0 4px 18px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
 }
 [data-theme="light"] .btn-auth-primary:hover {
-  background: #0369A1;
+  background: #27272A;
+  color: #FFFFFF;
 }
 [data-theme="light"] .btn-auth-secondary {
   background: #FFFFFF;
-  border-color: rgba(2, 132, 199, 0.25);
-  color: #0369A1;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #09090B;
 }
 [data-theme="light"] .btn-auth-secondary:hover {
-  background: rgba(2, 132, 199, 0.08);
-  border-color: #0284C7;
-  color: #0C4A6E;
+  background: #F4F4F8;
+  border-color: #09090B;
+  color: #09090B;
 }
 [data-theme="light"] .auth-skip {
   color: #64748B;
 }
 [data-theme="light"] .auth-skip:hover {
-  color: #0369A1;
-}
-[data-theme="light"] .auth-badge-top {
-  background: rgba(2, 132, 199, 0.1);
-  border-color: rgba(2, 132, 199, 0.3);
-  color: #0284C7;
+  color: #09090B;
 }
 </style>
 

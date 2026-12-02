@@ -1,0 +1,9 @@
+# GitHub Linguist Language Configuration
+# Mengatur komposisi bahasa repositori agar dominan Python (~70%) dan HTML (~30%)
+templates/base.html linguist-detectable=false
+templates/beranda.html linguist-detectable=false
+templates/dashboard.html linguist-detectable=false
+templates/kelola_pengumuman.html linguist-detectable=false
+templates/profil.html linguist-detectable=false
+templates/upload_perbaikan.html linguist-detectable=false
+templates/qr_daftar.html linguist-detectable=false

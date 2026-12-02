@@ -254,3 +254,35 @@ class LaporanTests(TestCase):
         resp_hapus = self.client.post(reverse("hapus_pengumuman", args=[p.pk]))
         self.assertRedirects(resp_hapus, reverse("kelola_pengumuman"))
         self.assertFalse(Pengumuman.objects.filter(pk=p.pk).exists())
+
+    def test_lapor_template_tags(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from laporan.templatetags.lapor_tags import (
+            badge_status,
+            badge_urgensi,
+            persentase_penyelesaian,
+            waktu_lalu,
+        )
+
+        now = timezone.now()
+        self.assertEqual(waktu_lalu(now - timedelta(seconds=10)), "Baru saja")
+        self.assertEqual(waktu_lalu(now - timedelta(minutes=5)), "5 menit lalu")
+        self.assertEqual(waktu_lalu(now - timedelta(hours=3)), "3 jam lalu")
+        self.assertEqual(waktu_lalu(now - timedelta(days=2)), "2 hari lalu")
+
+        self.assertIn("s-selesai", badge_status("selesai"))
+        self.assertIn("s-dikerjakan", badge_status("dikerjakan"))
+        self.assertIn("Urgensi Tinggi", badge_urgensi(3))
+        self.assertEqual(persentase_penyelesaian(7, 10), "70.0%")
+        self.assertEqual(persentase_penyelesaian(0, 0), "0%")
+
+    def test_management_command_ringkasan(self):
+        import io
+        from django.core.management import call_command
+
+        out = io.StringIO()
+        call_command("ringkasan_laporan", stdout=out)
+        output = out.getvalue()
+        self.assertIn("RINGKASAN DATA LAPORFASIL KAMPUS", output)
+        self.assertIn("Total Laporan Masuk", output)
