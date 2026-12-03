@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from . import services
-from .forms import KomentarForm, LaporanForm, PengumumanForm, PerbaikanForm
+from .forms import KomentarForm, LaporanForm, PengumumanForm, PerbaikanForm, ProfileForm
 from .models import Komentar, Laporan, Lokasi, Pengumuman
 
 staf_only = user_passes_test(lambda u: u.is_staff, login_url="login")
@@ -92,13 +92,26 @@ def _ambil_laporan_data(request, mode="semua"):
     ).distinct().count()
 
     supported_ids = set(request.user.dukungan.values_list("id", flat=True)) if request.user.is_authenticated else set()
-    show_banner = (mode == "semua" and tab == "semua")
 
     return {
         "laporan_list": laporan_list,
+        "map_reports": [
+            {
+                "floor": l.floor,
+                "x": float(l.map_x),
+                "y": float(l.map_y),
+                "judul": l.judul,
+                "lokasi": str(l.lokasi),
+                "status": l.get_status_display(),
+                "url": reverse("detail", args=[l.pk]),
+            }
+            for l in laporan_list
+            if l.map_x is not None and l.map_y is not None
+        ],
+        "floor_choices": Laporan.FLOOR_CHOICES,
         "tab": tab,
         "mode": mode,
-        "show_banner": show_banner,
+        "show_banner": mode == "semua" and tab == "semua",
         "kategori": kategori,
         "status_filter": status_filter,
         "sort": sort,
@@ -115,65 +128,67 @@ def _ambil_laporan_data(request, mode="semua"):
 
 
 def beranda(request):
-    # Staf yang bertugas langsung diarahkan ke Dashboard Manajemen Staf
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("dashboard")
-    ctx = _ambil_laporan_data(request, mode="semua")
-    ctx["is_beranda"] = True
-    return render(request, "beranda.html", ctx)
+    context = _ambil_laporan_data(request, mode="semua")
+    context["is_beranda"] = True
+    return render(request, "beranda.html", context)
 
 
 def daftar_laporan(request):
     if request.user.is_authenticated and request.user.is_staff:
         return redirect("dashboard")
-    ctx = _ambil_laporan_data(request, mode="semua")
-    ctx["show_banner"] = False
-    ctx["is_beranda"] = False
-    return render(request, "beranda.html", ctx)
+    context = _ambil_laporan_data(request, mode="semua")
+    context["show_banner"] = False
+    context["is_beranda"] = False
+    return render(request, "beranda.html", context)
 
 
 @login_required
 def laporan_saya(request):
     if request.user.is_staff:
         return redirect("dashboard")
-    ctx = _ambil_laporan_data(request, mode="saya")
-    return render(request, "laporan_saya.html", ctx)
+    context = _ambil_laporan_data(request, mode="saya")
+    return render(request, "beranda.html", context)
 
 
 @login_required
 def didukung_saya(request):
-    ctx = _ambil_laporan_data(request, mode="didukung")
-    return render(request, "beranda.html", ctx)
+    context = _ambil_laporan_data(request, mode="didukung")
+    return render(request, "beranda.html", context)
 
 
 def mendesak(request):
-    ctx = _ambil_laporan_data(request, mode="mendesak")
-    return render(request, "beranda.html", ctx)
+    return render(request, "beranda.html", _ambil_laporan_data(request, mode="mendesak"))
 
 
 def selesai(request):
-    ctx = _ambil_laporan_data(request, mode="selesai")
-    return render(request, "beranda.html", ctx)
+    return render(request, "beranda.html", _ambil_laporan_data(request, mode="selesai"))
 
 
 @login_required
 def profil(request):
-    # Staf langsung diarahkan ke dashboard kerja staf
     if request.user.is_staff:
         return redirect("dashboard")
     user_laporan = Laporan.objects.filter(pelapor=request.user).order_by("-dibuat")
-    total_laporan = user_laporan.count()
-    total_proses = user_laporan.exclude(status="selesai").count()
-    total_selesai = user_laporan.filter(status="selesai").count()
-    total_didukung = request.user.dukungan.count()
-    recent_laporan = [services.dengan_skor(l) for l in user_laporan[:5]]
+    recent_laporan = [services.dengan_skor(laporan) for laporan in user_laporan[:5]]
     return render(request, "profil.html", {
-        "total_laporan": total_laporan,
-        "total_proses": total_proses,
-        "total_selesai": total_selesai,
-        "total_didukung": total_didukung,
+        "total_laporan": user_laporan.count(),
+        "total_proses": user_laporan.exclude(status="selesai").count(),
+        "total_selesai": user_laporan.filter(status="selesai").count(),
+        "total_didukung": request.user.dukungan.count(),
         "recent_laporan": recent_laporan,
     })
+
+
+@login_required
+def edit_profil(request):
+    form = ProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Profil Anda berhasil diperbarui.")
+        return redirect("profil")
+    return render(request, "profil_edit.html", {"form": form})
 
 
 @login_required
@@ -196,6 +211,7 @@ def buat(request):
         "duplikat": duplikat,
         "semua_lokasi": Lokasi.objects.all(),
         "semua_kategori": Laporan.KATEGORI,
+        "floor_choices": Laporan.FLOOR_CHOICES,
     })
 
 
@@ -364,57 +380,13 @@ def dashboard(request):
 
 
 @staf_only
-def kelola_pengumuman(request):
-    form = PengumumanForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Info pemeliharaan / pengumuman kampus berhasil dipublikasikan.")
-        return redirect("kelola_pengumuman")
-    
-    pengumuman_list = Pengumuman.objects.all().order_by("-dibuat")
-    return render(request, "kelola_pengumuman.html", {
-        "form": form,
-        "pengumuman_list": pengumuman_list,
-        "edit_mode": False,
-    })
-
-
-@staf_only
-def edit_pengumuman(request, pk):
-    pengumuman = get_object_or_404(Pengumuman, pk=pk)
-    form = PengumumanForm(request.POST or None, instance=pengumuman)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"Info pemeliharaan '{pengumuman.judul}' berhasil diperbarui.")
-        return redirect("kelola_pengumuman")
-    
-    pengumuman_list = Pengumuman.objects.all().order_by("-dibuat")
-    return render(request, "kelola_pengumuman.html", {
-        "form": form,
-        "pengumuman_list": pengumuman_list,
-        "edit_mode": True,
-        "target_pengumuman": pengumuman,
-    })
-
-
-@staf_only
-@require_POST
-def hapus_pengumuman(request, pk):
-    pengumuman = get_object_or_404(Pengumuman, pk=pk)
-    judul = pengumuman.judul
-    pengumuman.delete()
-    messages.success(request, f"Info pemeliharaan '{judul}' berhasil dihapus.")
-    return redirect("kelola_pengumuman")
-
-
-@staf_only
 @require_POST
 def tambah_pengumuman(request):
     form = PengumumanForm(request.POST)
     if form.is_valid():
         form.save()
         messages.success(request, "Pengumuman pemeliharaan / informasi kampus berhasil dipublikasikan.")
-    return redirect("kelola_pengumuman")
+    return redirect("dashboard")
 
 
 @staf_only
@@ -470,9 +442,6 @@ def qr(request, kode):
 def daftar(request):
     form = UserCreationForm(request.POST or None)
     if form.is_valid():
-        user = form.save()
-        login(request, user)
-        if user.is_staff:
-            return redirect("dashboard")
+        login(request, form.save())
         return redirect("beranda")
     return render(request, "registration/daftar.html", {"form": form})

@@ -15,6 +15,9 @@ class Lokasi(models.Model):
 
 
 class Laporan(models.Model):
+    FLOOR_CHOICES = [("D", "Lantai Dasar (D)")] + [
+        (str(number), f"Lantai {number}") for number in range(1, 8)
+    ]
     KATEGORI = [
         ("kebersihan", "Kebersihan & Sampah"),
         ("ac", "AC dan Pendingin"),
@@ -31,6 +34,9 @@ class Laporan(models.Model):
 
     pelapor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="laporan")
     lokasi = models.ForeignKey(Lokasi, on_delete=models.PROTECT)
+    floor = models.CharField(max_length=1, choices=FLOOR_CHOICES, default="D")
+    map_x = models.DecimalField(max_digits=6, decimal_places=3, null=True, blank=True)
+    map_y = models.DecimalField(max_digits=6, decimal_places=3, null=True, blank=True)
     kategori = models.CharField("Kategori fasilitas", max_length=50)
     judul = models.CharField("Judul singkat", max_length=120)
     deskripsi = models.TextField(blank=True, default="")

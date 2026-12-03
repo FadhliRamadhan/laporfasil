@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dashboard Aspirasi & Fasilitas Kampus - LaporFasil{% endblock %}
 
 {% block content %}
@@ -729,6 +730,67 @@
   </div>
 </div>
 
+<section class="card" style="padding:18px; margin-bottom:20px;" aria-labelledby="issue-map-title">
+  <style>
+    .floor-plan-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:14px 0; }
+    .floor-plan-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .floor-plan-tabs button, .floor-plan-zoom button { border:1px solid var(--ln); background:var(--card-bg); color:var(--tx); border-radius:8px; padding:7px 11px; cursor:pointer; }
+    .floor-plan-tabs button[aria-selected="true"] { border-color:#0D9488; background:rgba(13,148,136,.13); font-weight:700; }
+    .floor-plan-controls { display:flex; align-items:center; gap:8px; }
+    .floor-plan-controls input { max-width:220px; background:var(--input-bg); border:1px solid var(--input-border); color:var(--input-text); border-radius:8px; padding:8px 10px; }
+    .floor-plan-grid { display:grid; grid-template-columns:minmax(0, 1fr) 230px; gap:14px; align-items:start; }
+    .floor-plan-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#fafbf7; }
+    .floor-plan-svg { display:block; width:100%; min-width:690px; height:auto; transition:width .15s ease; }
+    .floor-room { cursor:pointer; }
+    .floor-room:focus { outline:none; }
+    .floor-room:focus rect, .floor-room:focus path { stroke:#0D9488; stroke-width:4; }
+    .floor-room.search-dim { opacity:.22; }
+    .floor-room.search-match rect, .floor-room.search-match path { stroke:#0D9488; stroke-width:3; }
+    .floor-plan-side { border:1px solid var(--ln); border-radius:12px; padding:12px; max-height:430px; overflow:auto; }
+    .floor-plan-side h3 { margin:0 0 8px; font-size:15px; }
+    .floor-room-list { display:flex; flex-direction:column; gap:4px; }
+    .floor-room-list button { text-align:left; border:0; border-radius:6px; padding:6px 8px; background:transparent; color:var(--tx); cursor:pointer; }
+    .floor-room-list button:hover, .floor-room-list button:focus { background:rgba(13,148,136,.13); }
+    @media (max-width:760px) { .floor-plan-grid { grid-template-columns:1fr; } .floor-plan-side { max-height:240px; } }
+  </style>
+  <div>
+    <h2 id="issue-map-title" style="margin:0; font-size:18px;">Denah Lokasi Isu</h2>
+    <p class="mu" style="margin:4px 0 0;">Denah interaktif Gedung Baru Fasilkom UI. Lantai 2-7 menggunakan skema umum, bukan denah terverifikasi.</p>
+  </div>
+  <div class="floor-plan-toolbar">
+    <div id="issues-floor-tabs" class="floor-plan-tabs" role="tablist" aria-label="Pilih lantai">
+      {% for value, label in floor_choices %}
+      <button type="button" role="tab" data-floor="{{ value }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <div class="floor-plan-controls">
+      <label for="issue-room-search" class="mu">Cari ruang</label>
+      <input id="issue-room-search" type="search" placeholder="Nama atau kode ruang">
+      <div class="floor-plan-zoom" aria-label="Kontrol zoom denah">
+        <button type="button" data-map-zoom="-1" aria-label="Perkecil denah">−</button>
+        <button type="button" data-map-zoom="1" aria-label="Perbesar denah">+</button>
+      </div>
+    </div>
+  </div>
+  <p id="issue-map-count" class="mu" role="status" style="margin:0 0 10px;"></p>
+  <div class="floor-plan-grid">
+    <div class="floor-plan-scroll">
+      <svg id="issues-map" class="floor-plan-svg" role="img" aria-label="Denah interaktif lokasi laporan"></svg>
+    </div>
+    <aside class="floor-plan-side">
+      <div aria-live="polite">
+        <h3 id="issue-selection-title">Pilih ruang atau pin laporan</h3>
+        <p id="issue-selection-description" class="mu" style="margin:0 0 12px;">Pilih ruang pada denah untuk melihat nama dan kode. Pilih pin untuk membuka ringkasan laporan.</p>
+        <a id="issue-selection-link" href="#" style="display:none;">Lihat laporan</a>
+      </div>
+      <hr style="border:0; border-top:1px solid var(--ln); margin:14px 0;">
+      <h3>Ruang &amp; fasilitas</h3>
+      <div id="issue-room-list" class="floor-room-list"></div>
+    </aside>
+  </div>
+  <p id="issue-map-message" class="mu" role="status" style="margin:10px 0 0;"></p>
+</section>
+
 <!-- DAFTAR FEED KARTU LAPORAN -->
 <div style="display:flex; flex-direction:column; gap:16px;">
   {% for l in laporan_list %}
@@ -931,5 +993,104 @@ document.addEventListener('keydown', function(e) {
     closeLightbox();
   }
 });
+</script>
+<script src="{% static 'laporan/maps/floor-plans.js' %}"></script>
+{{ map_reports|json_script:"issue-map-data" }}
+<script>
+  (function () {
+    const svg = document.getElementById("issues-map");
+    if (!svg || !window.LaporFasilFloorPlans) return;
+    const reports = JSON.parse(document.getElementById("issue-map-data").textContent);
+    const floorTabs = Array.from(document.querySelectorAll("#issues-floor-tabs [data-floor]"));
+    const countElement = document.getElementById("issue-map-count");
+    const messageElement = document.getElementById("issue-map-message");
+    const roomList = document.getElementById("issue-room-list");
+    const roomSearch = document.getElementById("issue-room-search");
+    const selectionTitle = document.getElementById("issue-selection-title");
+    const selectionDescription = document.getElementById("issue-selection-description");
+    const selectionLink = document.getElementById("issue-selection-link");
+    let zoom = 1;
+    let activeRooms = [];
+
+    function selectRoom(room) {
+      selectionTitle.textContent = room.name;
+      selectionDescription.textContent = "Kode ruang: " + room.id + ". Detail mengikuti denah yang diberikan.";
+      selectionLink.style.display = "none";
+      svg.querySelectorAll(".floor-room").forEach(function (group) {
+        group.classList.toggle("search-match", group.getAttribute("data-room-id") === room.id);
+      });
+    }
+
+    function applySearch() {
+      const query = roomSearch.value.trim().toLocaleLowerCase();
+      const visibleRooms = activeRooms.filter(function (room) {
+        return room.name.trim() &&
+          (room.name + " " + room.id).toLocaleLowerCase().indexOf(query) !== -1;
+      });
+      svg.querySelectorAll(".floor-room").forEach(function (group) {
+        const searchable = (group.getAttribute("data-room-name") + " " + group.getAttribute("data-room-id"))
+          .toLocaleLowerCase();
+        const matches = !query || searchable.indexOf(query) !== -1;
+        group.classList.toggle("search-dim", Boolean(query) && !matches);
+        group.classList.toggle("search-match", Boolean(query) && matches);
+      });
+      roomList.replaceChildren();
+      visibleRooms.forEach(function (room) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = room.name + " · " + room.id;
+        button.addEventListener("click", function () { selectRoom(room); });
+        roomList.appendChild(button);
+      });
+      if (!visibleRooms.length) {
+        const empty = document.createElement("p");
+        empty.className = "mu";
+        empty.textContent = "Ruang tidak ditemukan.";
+        roomList.appendChild(empty);
+      }
+    }
+
+    function showFloor(floor) {
+      zoom = 1;
+      floorTabs.forEach(function (tab) {
+        tab.setAttribute("aria-selected", String(tab.dataset.floor === floor));
+      });
+      const floorReports = reports.filter(function (report) { return report.floor === floor; });
+      const activeTab = floorTabs.find(function (tab) { return tab.dataset.floor === floor; });
+      const floorLabel = activeTab.textContent.trim();
+      countElement.textContent = floorReports.length + " laporan memiliki pin di " + floorLabel +
+        " · " + window.LaporFasilFloorPlans.floorNames[floor] + ".";
+      messageElement.textContent = floorReports.length
+        ? ""
+        : "Belum ada pin laporan di lantai ini. Pelapor dapat menambahkan pin saat membuat laporan.";
+      const result = window.LaporFasilFloorPlans.render(svg, floor, floorReports, null, function (report) {
+        selectionTitle.textContent = report.judul;
+        selectionDescription.textContent = report.lokasi + " · Status: " + report.status;
+        selectionLink.href = report.url;
+        selectionLink.textContent = "Lihat laporan";
+        selectionLink.style.display = "inline";
+      });
+      activeRooms = result.rooms;
+      svg.style.width = "100%";
+      roomSearch.value = "";
+      selectionTitle.textContent = "Pilih ruang atau pin laporan";
+      selectionDescription.textContent = "Pilih ruang pada denah untuk melihat nama dan kode. Pilih pin untuk membuka ringkasan laporan.";
+      selectionLink.style.display = "none";
+      applySearch();
+    }
+
+    floorTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () { showFloor(tab.dataset.floor); });
+    });
+    svg.addEventListener("floorroomselect", function (event) { selectRoom(event.detail); });
+    roomSearch.addEventListener("input", applySearch);
+    document.querySelectorAll("[data-map-zoom]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        zoom = Math.max(.75, Math.min(2, zoom + Number(button.dataset.mapZoom) * .25));
+        svg.style.width = (zoom * 100) + "%";
+      });
+    });
+    if (floorTabs.length) showFloor(floorTabs[0].dataset.floor);
+  })();
 </script>
 {% endblock %}

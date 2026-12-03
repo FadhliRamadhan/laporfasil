@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Buat Laporan - LaporFasil{% endblock %}
 
 {% block content %}
@@ -102,6 +103,22 @@
     
     {{ form.as_p }}
 
+    <div style="margin:20px 0;">
+      <label for="report-location-map" style="display:block; font-weight:700; margin-bottom:6px;">Tandai lokasi isu pada denah <span class="mu" style="font-weight:400;">(opsional)</span></label>
+      <p class="mu" style="margin:0 0 10px;">Pilih lantai, lalu klik denah untuk memasang pin. Laporan tanpa pin tetap bisa dikirim.</p>
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:6px;">
+        <button type="button" class="btn sm alt" data-pin-zoom="-1" aria-label="Perkecil denah">−</button>
+        <button type="button" class="btn sm alt" data-pin-zoom="1" aria-label="Perbesar denah">+</button>
+      </div>
+      <div style="border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#fafbf7;">
+        <svg id="report-location-map" role="img" aria-label="Pilih lokasi laporan pada denah" style="display:block; width:100%; min-width:690px; height:auto;"></svg>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <small id="report-location-coordinates" class="mu">Belum ada pin lokasi.</small>
+        <button id="clear-report-location" type="button" class="btn sm alt">Hapus Pin</button>
+      </div>
+    </div>
+
     <!-- DATALIST UNTUK AUTOCOMPLETE KETIK LOKASI -->
     <datalist id="daftar-lokasi">
       {% for lok in semua_lokasi %}
@@ -123,4 +140,62 @@
     </div>
   </form>
 </div>
+<script src="{% static 'laporan/maps/floor-plans.js' %}"></script>
+<script>
+  (function () {
+    const svg = document.getElementById("report-location-map");
+    if (!svg || !window.LaporFasilFloorPlans) return;
+    const floorSelect = document.getElementById("id_floor");
+    const xInput = document.getElementById("id_map_x");
+    const yInput = document.getElementById("id_map_y");
+    const coordinates = document.getElementById("report-location-coordinates");
+    let zoom = 1;
+
+    function renderMap() {
+      const hasPin = xInput.value !== "" && yInput.value !== "";
+      const pin = hasPin ? { x: Number(xInput.value), y: Number(yInput.value) } : null;
+      window.LaporFasilFloorPlans.render(svg, floorSelect.value, [], pin, function () {});
+      svg.style.width = (zoom * 100) + "%";
+    }
+
+    function setPin(event) {
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const transformed = point.matrixTransform(svg.getScreenCTM().inverse());
+      const viewBox = svg.viewBox.baseVal;
+      const x = Math.max(0, Math.min(100, transformed.x / viewBox.width * 100));
+      const y = Math.max(0, Math.min(100, transformed.y / viewBox.height * 100));
+      xInput.value = x.toFixed(3);
+      yInput.value = y.toFixed(3);
+      coordinates.textContent = "Pin lokasi dipilih pada " + floorSelect.options[floorSelect.selectedIndex].text + ".";
+      renderMap();
+    }
+
+    floorSelect.addEventListener("change", function () {
+      zoom = 1;
+      xInput.value = "";
+      yInput.value = "";
+      coordinates.textContent = "Belum ada pin lokasi.";
+      renderMap();
+    });
+    svg.addEventListener("click", setPin);
+    document.getElementById("clear-report-location").addEventListener("click", function () {
+      xInput.value = "";
+      yInput.value = "";
+      coordinates.textContent = "Belum ada pin lokasi.";
+      renderMap();
+    });
+    document.querySelectorAll("[data-pin-zoom]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        zoom = Math.max(.75, Math.min(2, zoom + Number(button.dataset.pinZoom) * .25));
+        svg.style.width = (zoom * 100) + "%";
+      });
+    });
+    if (xInput.value !== "" && yInput.value !== "") {
+      coordinates.textContent = "Pin lokasi dipilih pada " + floorSelect.options[floorSelect.selectedIndex].text + ".";
+    }
+    renderMap();
+  })();
+</script>
 {% endblock %}

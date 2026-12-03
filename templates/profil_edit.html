@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Edit Profil - LaporFasil{% endblock %}
+
+{% block content %}
+<div style="max-width:640px; margin:0 auto;">
+  <div style="margin-bottom:16px;">
+    <a href="{% url 'profil' %}" class="btn sm alt">Kembali ke Profil</a>
+  </div>
+
+  <div class="card" style="padding:24px;">
+    <h1 style="margin-top:0;">Edit Profil</h1>
+    <p class="mu">Perbarui nama dan email akun Anda. Username untuk masuk tidak dapat diubah di sini.</p>
+
+    {% if form.errors %}
+    <div role="alert" style="padding:12px 16px; margin-bottom:18px; border-radius:12px; color:#B91C1C; background:#FEF2F2; border:1px solid #FECACA;">
+      {% for field, errors in form.errors.items %}
+        {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div style="margin-bottom:18px;">
+        <label for="{{ field.id_for_label }}" style="display:block; font-weight:600; margin-bottom:6px;">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small class="mu">{{ field.help_text }}</small>{% endif %}
+      </div>
+      {% endfor %}
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="submit" class="btn">Simpan Perubahan</button>
+        <a href="{% url 'profil' %}" class="btn sm alt">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

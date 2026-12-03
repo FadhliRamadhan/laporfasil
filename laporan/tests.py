@@ -90,6 +90,68 @@ class LaporanTests(TestCase):
         laporan_lama = Laporan.objects.get(judul="Bocor di ruang 2101")
         self.assertEqual(laporan_lama.lokasi, self.lokasi)
 
+    def test_buat_laporan_dengan_pin_peta(self):
+        self.client.login(username="rani", password="x12345678")
+        form_response = self.client.get(reverse("buat"))
+        self.assertContains(form_response, 'id="report-location-map"')
+        self.assertContains(form_response, "floor-plans.js")
+        response = self.client.post(reverse("buat"), {
+            "lokasi": "Ruang 2101",
+            "kategori": "listrik",
+            "judul": "Lampu rusak dengan pin",
+            "deskripsi": "Lampu mati.",
+            "urgensi": 2,
+            "floor": "D",
+            "map_x": "50.500",
+            "map_y": "20.250",
+        })
+        self.assertEqual(response.status_code, 302)
+        laporan = Laporan.objects.get(judul="Lampu rusak dengan pin")
+        self.assertEqual(laporan.floor, "D")
+        self.assertEqual(float(laporan.map_x), 50.5)
+        self.assertEqual(float(laporan.map_y), 20.25)
+
+        invalid_response = self.client.post(reverse("buat"), {
+            "lokasi": "Ruang 2101",
+            "kategori": "listrik",
+            "judul": "Pin tidak lengkap",
+            "deskripsi": "Koordinat tidak lengkap.",
+            "urgensi": 2,
+            "floor": "D",
+            "map_x": "50.500",
+        })
+        self.assertEqual(invalid_response.status_code, 200)
+        self.assertFalse(Laporan.objects.filter(judul="Pin tidak lengkap").exists())
+
+        out_of_bounds_response = self.client.post(reverse("buat"), {
+            "lokasi": "Ruang 2101",
+            "kategori": "listrik",
+            "judul": "Pin di luar batas",
+            "deskripsi": "Koordinat di luar rentang.",
+            "urgensi": 2,
+            "floor": "D",
+            "map_x": "101",
+            "map_y": "50",
+        })
+        self.assertEqual(out_of_bounds_response.status_code, 200)
+        self.assertFalse(Laporan.objects.filter(judul="Pin di luar batas").exists())
+
+    def test_peta_hanya_mengirim_laporan_berkoordinat(self):
+        self.buat(judul="Tanpa pin")
+        self.buat(judul="Dengan pin", floor="2", map_x="40", map_y="60")
+        response = self.client.get(reverse("daftar_laporan"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="issues-map"')
+        self.assertContains(response, "floor-plans.js")
+        self.assertEqual(
+            [(report["judul"], report["floor"]) for report in response.context["map_reports"]],
+            [("Dengan pin", "2")],
+        )
+        self.assertEqual(
+            [floor for floor, _ in response.context["floor_choices"]],
+            ["D", "1", "2", "3", "4", "5", "6", "7"],
+        )
+
     def test_buat_laporan_ketik_kategori(self):
         self.client.login(username="rani", password="x12345678")
         # 1. Ketik teks label kategori (misal: "AC dan pendingin")

@@ -101,7 +101,7 @@
       <!-- Info Details -->
       <div style="flex: 1; min-width: 220px;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
-          <h1 style="margin: 0; font-size: 24px;">{{ user.username }}</h1>
+          <h1 style="margin: 0; font-size: 24px;">{{ user.get_full_name|default:user.username }}</h1>
           {% if user.is_staff %}
           <span class="badge" style="background: rgba(16, 185, 129, 0.25); color: #A7F3D0; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 12px; padding: 2px 8px;">
             Staf Fasilitas
@@ -113,12 +113,13 @@
           {% endif %}
         </div>
         <p style="margin: 0; font-size: 14px; color: var(--hero-subtext);">
+          {% if user.get_full_name %}{{ user.username }} &bull; {% endif %}
           Terdaftar sejak {{ user.date_joined|date:"d F Y" }} &bull; Sivitas Akademika Kampus
         </p>
       </div>
 
-      <!-- Quick Logout Button -->
-      <div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{% url 'edit_profil' %}" class="btn sm alt">Edit Profil</a>
         <form method="post" action="{% url 'logout' %}" style="margin: 0;">
           {% csrf_token %}
           <button type="submit" class="btn sm alt" style="border: 1px solid rgba(239, 68, 68, 0.35); color: #EF4444; display: inline-flex; align-items: center; gap: 6px;">
