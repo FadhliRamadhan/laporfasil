@@ -137,7 +137,7 @@ def laporan_saya(request):
     if request.user.is_staff:
         return redirect("dashboard")
     ctx = _ambil_laporan_data(request, mode="saya")
-    return render(request, "beranda.html", ctx)
+    return render(request, "laporan_saya.html", ctx)
 
 
 @login_required
