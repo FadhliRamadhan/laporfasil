@@ -2,6 +2,118 @@
 {% block title %}Dashboard Manajemen Staf - LaporFasil{% endblock %}
 
 {% block content %}
+<style>
+.staff-report-card {
+  display: flex;
+  gap: 22px;
+  align-items: stretch;
+  padding: 22px;
+}
+.staff-media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 176px;
+  flex-shrink: 0;
+}
+.staff-slot {
+  position: relative;
+  height: 112px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.staff-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.staff-slot-before {
+  background: rgba(239, 68, 68, 0.09);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  color: #F87171;
+}
+[data-theme="light"] .staff-slot-before {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: rgba(239, 68, 68, 0.22);
+  color: #DC2626;
+}
+.staff-slot-after {
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  color: #34D399;
+}
+[data-theme="light"] .staff-slot-after {
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(16, 185, 129, 0.22);
+  color: #059669;
+}
+.staff-slot-pill {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  background: rgba(17, 17, 23, 0.88);
+  color: #FAFAFA;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+[data-theme="light"] .staff-slot-pill {
+  background: rgba(255, 255, 255, 0.95);
+  color: #09090B;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.staff-content-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.staff-update-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #D1FAE5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+[data-theme="light"] .staff-update-box {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.22);
+  color: #065F46;
+}
+@media (max-width: 720px) {
+  .staff-report-card {
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+  }
+  .staff-media-col {
+    width: 100%;
+    flex-direction: row;
+  }
+  .staff-slot {
+    flex: 1;
+    height: 104px;
+  }
+}
+</style>
+
 <!-- HEADER DASHBOARD -->
 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
   <div>
@@ -13,13 +125,9 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       Info Pemeliharaan
     </a>
-    <a href="{% url 'ekspor_csv' %}" class="btn sm" style="background:#059669; display:inline-flex; align-items:center; gap:6px;" title="Unduh rekap seluruh data laporan dalam format CSV / Excel">
+    <a href="{% url 'ekspor_csv' %}" class="btn sm" style="background:#059669; border-color:#059669; color:#FFFFFF; display:inline-flex; align-items:center; gap:6px;" title="Unduh rekap seluruh data laporan dalam format CSV / Excel">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Ekspor CSV / Excel
-    </a>
-    <a href="{% url 'qr_daftar' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/></svg>
-      Kode QR Ruangan
     </a>
     <a href="{% url 'buat' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -120,110 +228,123 @@
 
 <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:32px;">
   {% for l in laporan_list %}
-  <div class="card" style="padding:18px;">
-    
-    <!-- Header Kartu -->
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-      <div>
-        <span class="pill skor" style="font-size:11px; margin-right:4px;">Skor Prioritas: {{ l.skor }}</span>
-        <span class="badge urgensi-{{ l.urgensi }}" style="margin-right:4px;">Urgensi {{ l.get_urgensi_display }}</span>
-        <span class="badge" style="background:var(--bg); border:1px solid var(--ln); color:var(--ink); margin-right:4px;">{{ l.get_kategori_display }}</span>
-        <span class="pill s-{{ l.status }}">{{ l.get_status_display }}</span>
-        {% if l.is_anonim %}<span class="badge" style="background:var(--bg); border:1px solid var(--ln); color:var(--mu); margin-left:4px;">Pelapor Anonim</span>{% endif %}
+  <div class="card card-hover staff-report-card">
+
+    <!-- KOLOM KIRI: FOTO ATAS BAWAH (SEBELUM & SESUDAH) -->
+    <div class="staff-media-col">
+      <!-- Atas: Sebelum -->
+      {% if l.foto %}
+      <a href="{% url 'detail' l.pk %}" class="staff-slot staff-slot-before" title="Lihat foto kondisi awal">
+        <span class="staff-slot-pill">Sebelum</span>
+        <img src="{{ l.foto.url }}" alt="Sebelum: {{ l.judul }}">
+      </a>
+      {% else %}
+      <div class="staff-slot staff-slot-before" title="Belum ada foto kondisi awal">
+        <span class="staff-slot-pill">Sebelum</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       </div>
-      <div class="mu" style="font-size:13px;">
-        ID #{{ l.pk }} &nbsp;&bull;&nbsp; {{ l.pendukung.count }} warga mendukung
-        {% if l.target_selesai %}&nbsp;&bull;&nbsp; <span style="color:var(--primary); font-weight:600;">Target: {{ l.target_selesai|date:"d M Y" }}</span>{% endif %}
+      {% endif %}
+
+      <!-- Bawah: Sesudah -->
+      {% if l.foto_perbaikan %}
+      <a href="{% url 'detail' l.pk %}" class="staff-slot staff-slot-after" title="Lihat foto hasil penanganan">
+        <span class="staff-slot-pill">Sesudah</span>
+        <img src="{{ l.foto_perbaikan.url }}" alt="Sesudah: {{ l.judul }}">
+      </a>
+      {% else %}
+      <div class="staff-slot staff-slot-after" title="Belum ada foto hasil penanganan">
+        <span class="staff-slot-pill">Sesudah</span>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
       </div>
+      {% endif %}
     </div>
 
-    <!-- Konten Utama Laporan -->
-    <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; margin-bottom:14px;">
-      
-      <!-- Thumbnail Foto -->
-      <div style="display:flex; gap:10px; flex-shrink:0;">
-        {% if l.foto %}
-        <div style="text-align:center;">
-          <img src="{{ l.foto.url }}" alt="Kondisi Awal" style="width:90px; height:80px; object-fit:cover; border-radius:8px; border:1px solid var(--ln); display:block;">
-          <span style="font-size:10px; color:var(--mu); font-weight:600;">Sebelum</span>
+    <!-- KOLOM KANAN: DETAIL & AKSI STAF -->
+    <div class="staff-content-col">
+      <!-- Baris Atas: Kategori, ID & Pills -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--mu);">
+            {{ l.get_kategori_display }}
+          </span>
+          <span class="mu" style="font-size:12px;">&bull; ID #{{ l.pk }} &bull; {{ l.pendukung.count }} dukungan</span>
         </div>
-        {% else %}
-        <div style="width:90px; height:80px; border-radius:8px; background:var(--bg); border:1px solid var(--ln); display:flex; align-items:center; justify-content:center; color:var(--mu); font-size:11px; text-align:center; padding:4px;">
-          Tanpa Foto
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="pill skor" style="font-size:11px;">Skor {{ l.skor }}</span>
+          <span class="badge urgensi-{{ l.urgensi }}" style="border-radius:999px; padding:4px 10px;">Urgensi {{ l.get_urgensi_display }}</span>
+          <span class="pill s-{{ l.status }}" style="font-size:11px;">{{ l.get_status_display }}</span>
         </div>
-        {% endif %}
-
-        {% if l.foto_perbaikan %}
-        <div style="text-align:center;">
-          <img src="{{ l.foto_perbaikan.url }}" alt="Hasil Penanganan" style="width:90px; height:80px; object-fit:cover; border-radius:8px; border:2px solid #059669; display:block;">
-          <span style="font-size:10px; color:#059669; font-weight:700;">Hasil Penanganan</span>
-        </div>
-        {% endif %}
       </div>
 
-      <!-- Detail Info -->
-      <div style="flex:1; min-width:260px;">
-        <h3 style="margin:0 0 6px; font-size:18px;">
-          <a href="{% url 'detail' l.pk %}" style="text-decoration:none; color:var(--ink);">{{ l.judul }}</a>
-        </h3>
-        <p class="mu" style="margin:0 0 8px; font-size:13px;">
-          <strong>{{ l.lokasi.nama }}</strong> ({{ l.lokasi.gedung }}) &nbsp;&bull;&nbsp; 
-          Pelapor: {{ l.pelapor_display }} &nbsp;&bull;&nbsp; 
-          {{ l.dibuat|date:"d M Y, H:i" }} &nbsp;&bull;&nbsp; 
-          {{ l.komentar.count }} tanggapan
-        </p>
-        <p style="margin:0; font-size:14px; color:var(--ink); opacity:0.9; line-height:1.4;">
-          {{ l.deskripsi|truncatechars:180 }}
-        </p>
+      <!-- Judul -->
+      <h3 style="margin:2px 0 8px; font-size:19px; font-weight:800; line-height:1.3; letter-spacing:-0.015em;">
+        <a href="{% url 'detail' l.pk %}" style="text-decoration:none; color:var(--ink);">{{ l.judul }}</a>
+      </h3>
 
-        <!-- Informasi Hasil Perbaikan Jika Ada -->
-        {% if l.catatan_perbaikan or l.foto_perbaikan %}
-        <div style="margin-top:10px; padding:10px 12px; background:rgba(16, 185, 129, 0.12); border:1px solid rgba(16, 185, 129, 0.35); border-radius:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <strong style="color:var(--success); font-size:12px;">Catatan Tindakan Petugas:</strong>
-            {% if l.petugas %}<span style="font-size:11px; color:var(--ink); opacity:0.8;">Oleh: {{ l.petugas.username }}</span>{% endif %}
-          </div>
-          <p style="margin:0; font-size:13px; color:var(--ink); opacity:0.95;">
-            {{ l.catatan_perbaikan|default:"Fasilitas telah diperiksa dan ditangani." }}
-          </p>
-          {% if l.selesai_pada %}
-          <small style="color:var(--success); display:block; margin-top:4px;">Diselesaikan pada: {{ l.selesai_pada|date:"d M Y H:i" }}</small>
-          {% endif %}
-        </div>
+      <!-- Lokasi, Pelapor, Tanggal -->
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px; font-size:13px; color:var(--mu);">
+        <span style="display:inline-flex; align-items:center; gap:4px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <strong style="color:var(--ink);">{{ l.lokasi.nama }}</strong>
+          <span>({{ l.lokasi.gedung }})</span>
+        </span>
+        <span>&bull;</span>
+        <span>{{ l.pelapor_display }}</span>
+        <span>&bull;</span>
+        <span>{{ l.dibuat|date:"d M Y, H:i" }}</span>
+        <span>&bull;</span>
+        <span>{{ l.komentar.count }} tanggapan</span>
+        {% if l.target_selesai %}
+        <span>&bull;</span>
+        <strong style="color:var(--primary);">Target: {{ l.target_selesai|date:"d M Y" }}</strong>
         {% endif %}
       </div>
-    </div>
 
-    <!-- Action Bar Staf -->
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid var(--ln);">
-      
-      <!-- Quick Status Form -->
-      <form method="post" action="{% url 'ubah_status' l.pk %}" style="display:flex; align-items:center; gap:8px; margin:0;" enctype="multipart/form-data">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <label for="status-{{ l.pk }}" style="font-size:13px; font-weight:600; margin:0;">Status:</label>
-        <select id="status-{{ l.pk }}" name="status" style="width:auto; padding:6px 10px; font-size:13px; border-radius:8px; height:34px;">
-          {% for code, label in status_list %}
-          <option value="{{ code }}" {% if code == l.status %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit" class="btn sm alt" style="height:34px; line-height:32px; padding:0 12px;">Update</button>
-      </form>
+      <!-- Deskripsi -->
+      <p style="margin:0; font-size:14px; color:var(--ink-secondary); opacity:0.9; line-height:1.55;">
+        {{ l.deskripsi|truncatechars:180 }}
+      </p>
 
-      <!-- Tombol Aksi Upload Hasil Perbaikan & Detail -->
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" onclick="openModal('{{ l.pk }}', '{{ l.judul|escapejs }}', '{{ l.lokasi|escapejs }}', '{{ l.status }}', '{{ l.catatan_perbaikan|escapejs }}', '{{ l.target_selesai|date:'Y-m-d'|default:'' }}')" class="btn sm btn-success" style="display:inline-flex; align-items:center; gap:6px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Upload Hasil Penanganan
-        </button>
-        <a href="{% url 'upload_perbaikan' l.pk %}" class="btn sm alt" title="Form halaman penuh">
-          Halaman Upload
-        </a>
-        <a href="{% url 'detail' l.pk %}" class="btn sm alt">
-          Detail & Riwayat &rarr;
-        </a>
+      <!-- Catatan Tindakan Petugas -->
+      {% if l.catatan_perbaikan or l.foto_perbaikan %}
+      <div class="staff-update-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <div style="flex:1;">
+          <strong style="color:#10B981;">Catatan petugas:</strong>
+          {{ l.catatan_perbaikan|default:"Fasilitas telah diperiksa dan ditangani." }}
+          {% if l.petugas %}<span style="opacity:0.75;"> (oleh {{ l.petugas.username }})</span>{% endif %}
+          {% if l.selesai_pada %}<span style="opacity:0.75;"> &bull; {{ l.selesai_pada|date:"d M Y H:i" }}</span>{% endif %}
+        </div>
       </div>
+      {% endif %}
 
+      <!-- Baris Aksi Bawah Staf -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:14px; border-top:1px solid var(--ln); margin-top:16px;">
+        <form method="post" action="{% url 'ubah_status' l.pk %}" style="display:flex; align-items:center; gap:8px; margin:0;" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label for="status-{{ l.pk }}" style="font-size:13px; font-weight:600; margin:0; color:var(--mu);">Status:</label>
+          <select id="status-{{ l.pk }}" name="status" style="width:auto; padding:6px 10px; font-size:13px; border-radius:10px; height:36px;">
+            {% for code, label in status_list %}
+            <option value="{{ code }}" {% if code == l.status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn sm alt" style="height:36px; padding:0 14px; border-radius:10px;">Update</button>
+        </form>
+
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" onclick="openModal('{{ l.pk }}', '{{ l.judul|escapejs }}', '{{ l.lokasi|escapejs }}', '{{ l.status }}', '{{ l.catatan_perbaikan|escapejs }}', '{{ l.target_selesai|date:'Y-m-d'|default:'' }}')" class="btn sm btn-primary" style="height:36px; padding:0 14px; border-radius:10px; display:inline-flex; align-items:center; gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Upload Hasil
+          </button>
+          <a href="{% url 'upload_perbaikan' l.pk %}" class="btn sm alt" style="height:36px; padding:0 12px; border-radius:10px;" title="Form halaman penuh">
+            Form Lengkap
+          </a>
+          <a href="{% url 'detail' l.pk %}" style="font-size:13.5px; font-weight:700; color:var(--accent-cyan); text-decoration:none; padding:0 6px;">
+            Detail &rarr;
+          </a>
+        </div>
+      </div>
     </div>
 
   </div>
