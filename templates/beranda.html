@@ -204,36 +204,58 @@
 
 /* FEED TABS & REFINED CARD THEME */
 .feed-tabs-nav {
-  display: flex;
-  gap: 8px;
-  border-bottom: 1px solid var(--ln);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
   overflow-x: auto;
-  padding-bottom: 4px;
-  margin-bottom: 22px;
+  max-width: 100%;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
 }
 .feed-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-bottom: 3px solid transparent;
-  border-radius: 10px 10px 0 0;
-  font-size: 14px;
-  font-weight: 700;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--mu);
   text-decoration: none;
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .feed-tab:hover {
-  color: var(--ink-secondary);
+  color: var(--ink);
+  background: var(--surface-subtle);
 }
 .feed-tab.active {
-  color: var(--primary) !important;
-  border-bottom-color: var(--primary) !important;
+  color: #0B110E !important;
+  background: #BEF264;
+  font-weight: 700;
+  box-shadow: 0 2px 12px rgba(190, 242, 100, 0.28);
 }
 [data-theme="light"] .feed-tab.active {
-  color: #0F1713 !important;
-  border-bottom-color: #0D9488 !important;
+  color: #0B110E !important;
+  background: #BEF264;
+  box-shadow: 0 2px 10px rgba(163, 230, 53, 0.28);
+}
+.feed-tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+.feed-tab.active .feed-tab-count {
+  background: rgba(11, 17, 14, 0.14);
+  color: #0B110E;
 }
 .feed-card-title {
   color: var(--ink);
@@ -602,29 +624,26 @@
 <!-- ANCHOR TARGET UNTUK INSTANT SCROLL KE BAGIAN DAFTAR -->
 <div id="daftar-laporan" style="scroll-margin-top: 90px;"></div>
 
-<!-- TAB NAVIGASI PENGGUNA (CLEAN ICONS) -->
+<!-- TAB NAVIGASI PENGGUNA (SEGMENTED PILLS) -->
 <div class="feed-tabs-nav">
   <a href="{% url 'daftar_laporan' %}" class="feed-tab {% if mode == 'semua' %}active{% endif %}">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-    Semua Laporan
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+    <span>Semua Laporan</span>
   </a>
   {% if user.is_authenticated %}
-  <a href="{% url 'laporan_saya' %}#daftar-laporan" class="feed-tab {% if mode == 'saya' %}active{% endif %}">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-    Laporan Saya ({{ user_stats.total }})
-  </a>
   <a href="{% url 'didukung_saya' %}#daftar-laporan" class="feed-tab {% if mode == 'didukung' %}active{% endif %}">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
-    Didukung Saya ({{ user_stats.didukung }})
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h3"/><path d="M10 22h7.5"/></svg>
+    <span>Didukung Saya</span>
+    <span class="feed-tab-count">{{ user_stats.didukung }}</span>
   </a>
   {% endif %}
   <a href="{% url 'mendesak' %}#daftar-laporan" class="feed-tab {% if mode == 'mendesak' %}active{% endif %}">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-    Prioritas Mendesak
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+    <span>Prioritas Mendesak</span>
   </a>
   <a href="{% url 'selesai' %}#daftar-laporan" class="feed-tab {% if mode == 'selesai' %}active{% endif %}">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-    Berhasil Ditangani
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span>Berhasil Ditangani</span>
   </a>
 </div>
 
