@@ -223,6 +223,15 @@ class PerbaikanForm(forms.ModelForm):
         }
 
 
+class RatingPerbaikanForm(forms.ModelForm):
+    class Meta:
+        model = Laporan
+        fields = ["rating_perbaikan"]
+        widgets = {
+            "rating_perbaikan": forms.RadioSelect,
+        }
+
+
 class KomentarForm(forms.ModelForm):
     class Meta:
         model = Komentar

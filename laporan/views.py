@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -15,7 +16,14 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from . import services
-from .forms import KomentarForm, LaporanForm, PengumumanForm, PerbaikanForm, ProfileForm
+from .forms import (
+    KomentarForm,
+    LaporanForm,
+    PengumumanForm,
+    PerbaikanForm,
+    ProfileForm,
+    RatingPerbaikanForm,
+)
 from .models import Komentar, Laporan, Lokasi, Pengumuman
 
 staf_only = user_passes_test(lambda u: u.is_staff, login_url="login")
@@ -225,7 +233,31 @@ def detail(request, pk):
         "komentar_form": KomentarForm(),
         "mendukung": request.user.is_authenticated and laporan.pendukung.filter(pk=request.user.pk).exists(),
         "status_list": Laporan.STATUS,
+        "rating_form": (
+            RatingPerbaikanForm(instance=laporan)
+            if request.user.is_authenticated and request.user.pk == laporan.pelapor_id
+            else None
+        ),
     })
+
+
+@login_required
+@require_POST
+def nilai_perbaikan(request, pk):
+    laporan = get_object_or_404(Laporan, pk=pk)
+    if laporan.pelapor_id != request.user.pk:
+        raise PermissionDenied
+    if laporan.status != "selesai":
+        messages.error(request, "Penilaian hanya tersedia setelah laporan selesai diperbaiki.")
+        return redirect("detail", pk=pk)
+
+    form = RatingPerbaikanForm(request.POST, instance=laporan)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Terima kasih, penilaian perbaikan Anda berhasil disimpan.")
+    else:
+        messages.error(request, "Pilih nilai antara 1 sampai 5 bintang.")
+    return redirect("detail", pk=pk)
 
 
 @login_required
@@ -387,6 +419,49 @@ def tambah_pengumuman(request):
         form.save()
         messages.success(request, "Pengumuman pemeliharaan / informasi kampus berhasil dipublikasikan.")
     return redirect("dashboard")
+
+
+@staf_only
+def kelola_pengumuman(request):
+    form = PengumumanForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Pengumuman berhasil dipublikasikan.")
+        return redirect("kelola_pengumuman")
+    return render(request, "kelola_pengumuman.html", {
+        "form": form,
+        "pengumuman_list": Pengumuman.objects.all(),
+        "edit_mode": False,
+        "target_pengumuman": None,
+    })
+
+
+@staf_only
+def edit_pengumuman(request, pk):
+    pengumuman = get_object_or_404(Pengumuman, pk=pk)
+    form = PengumumanForm(
+        request.POST if request.method == "POST" else None,
+        instance=pengumuman,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Pengumuman berhasil diperbarui.")
+        return redirect("kelola_pengumuman")
+    return render(request, "kelola_pengumuman.html", {
+        "form": form,
+        "pengumuman_list": Pengumuman.objects.all(),
+        "edit_mode": True,
+        "target_pengumuman": pengumuman,
+    })
+
+
+@staf_only
+@require_POST
+def hapus_pengumuman(request, pk):
+    pengumuman = get_object_or_404(Pengumuman, pk=pk)
+    pengumuman.delete()
+    messages.success(request, "Pengumuman berhasil dihapus.")
+    return redirect("kelola_pengumuman")
 
 
 @staf_only

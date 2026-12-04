@@ -47,6 +47,48 @@ class LaporanTests(TestCase):
         self.assertEqual(laporan.riwayat.count(), 1)
         self.assertEqual(laporan.riwayat.first().catatan, "Selesai diperbaiki oleh teknisi")
 
+    def test_pelapor_dapat_menilai_dan_memperbarui_perbaikan_selesai(self):
+        laporan = self.buat(status="selesai")
+        self.client.login(username="rani", password="x12345678")
+        halaman = self.client.get(reverse("detail", args=[laporan.pk]))
+        self.assertContains(halaman, "Penilaian Kinerja Perbaikan")
+        self.assertContains(halaman, 'name="rating_perbaikan"')
+
+        response = self.client.post(reverse("nilai_perbaikan", args=[laporan.pk]), {
+            "rating_perbaikan": "5",
+        })
+        self.assertRedirects(response, reverse("detail", args=[laporan.pk]))
+        laporan.refresh_from_db()
+        self.assertEqual(laporan.rating_perbaikan, 5)
+        self.assertContains(self.client.get(reverse("detail", args=[laporan.pk])), "5 dari 5 bintang")
+
+        self.client.post(reverse("nilai_perbaikan", args=[laporan.pk]), {
+            "rating_perbaikan": "3",
+        })
+        laporan.refresh_from_db()
+        self.assertEqual(laporan.rating_perbaikan, 3)
+
+    def test_rating_hanya_bisa_dikirim_pelapor_untuk_laporan_selesai(self):
+        laporan = self.buat()
+        self.client.login(username="rani", password="x12345678")
+        response = self.client.post(reverse("nilai_perbaikan", args=[laporan.pk]), {
+            "rating_perbaikan": "5",
+        })
+        self.assertRedirects(response, reverse("detail", args=[laporan.pk]))
+        laporan.refresh_from_db()
+        self.assertIsNone(laporan.rating_perbaikan)
+
+        laporan.status = "selesai"
+        laporan.save(update_fields=["status"])
+        pengguna_lain = User.objects.create_user("budi", password="x12345678")
+        self.client.force_login(pengguna_lain)
+        response = self.client.post(reverse("nilai_perbaikan", args=[laporan.pk]), {
+            "rating_perbaikan": "5",
+        })
+        self.assertEqual(response.status_code, 403)
+        laporan.refresh_from_db()
+        self.assertIsNone(laporan.rating_perbaikan)
+
     def test_dashboard_filter_dan_pencarian(self):
         self.buat(judul="AC Ruang 2101 Bocor")
         self.client.login(username="staf", password="x12345678")

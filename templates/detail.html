@@ -105,6 +105,39 @@
   </div>
   {% endif %}
 
+  {% if l.status == "selesai" %}
+  <div style="margin:20px 0; padding:16px; background:var(--surface-subtle); border:1px solid var(--ln); border-radius:14px;">
+    <h3 style="margin:0 0 8px; display:flex; align-items:center; gap:6px;">
+      <span aria-hidden="true">★</span> Penilaian Kinerja Perbaikan
+    </h3>
+    {% if l.rating_perbaikan %}
+    <p style="margin:0 0 10px; color:var(--ink);">
+      Nilai dari pelapor: <strong>{{ l.rating_perbaikan }} dari 5 bintang</strong>
+    </p>
+    {% else %}
+    <p class="mu" style="margin:0 0 10px;">Belum ada penilaian dari pelapor.</p>
+    {% endif %}
+    {% if rating_form %}
+    <form method="post" action="{% url 'nilai_perbaikan' l.pk %}" style="margin:0;">
+      {% csrf_token %}
+      <fieldset style="border:0; padding:0; margin:0;">
+        <legend style="font-size:13px; font-weight:600; margin-bottom:8px;">
+          {% if l.rating_perbaikan %}Ubah penilaian Anda:{% else %}Bagaimana kinerja perbaikannya?{% endif %}
+        </legend>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+          {% for radio in rating_form.rating_perbaikan %}
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            {{ radio.tag }} {{ radio.choice_label }}
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <button type="submit" class="btn sm">Simpan Penilaian</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
   <!-- DUKUNGAN -->
   <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--ln); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
     {% if user.is_authenticated %}

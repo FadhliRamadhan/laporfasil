@@ -31,6 +31,7 @@ class Laporan(models.Model):
     URGENSI = [(1, "Rendah"), (2, "Sedang"), (3, "Tinggi")]
     STATUS = [("dilaporkan", "Dilaporkan"), ("diverifikasi", "Diverifikasi"),
               ("dikerjakan", "Dikerjakan"), ("selesai", "Selesai")]
+    RATING_CHOICES = [(rating, f"{rating} bintang") for rating in range(1, 6)]
 
     pelapor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="laporan")
     lokasi = models.ForeignKey(Lokasi, on_delete=models.PROTECT)
@@ -51,6 +52,9 @@ class Laporan(models.Model):
     catatan_perbaikan = models.TextField("Catatan perbaikan", blank=True, default="")
     petugas = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="tindakan_perbaikan")
     selesai_pada = models.DateTimeField("Waktu selesai perbaikan", null=True, blank=True)
+    rating_perbaikan = models.PositiveSmallIntegerField(
+        "Rating kinerja perbaikan", choices=RATING_CHOICES, null=True, blank=True
+    )
 
     class Meta:
         ordering = ["-dibuat"]
