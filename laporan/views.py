@@ -7,13 +7,14 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from . import services
@@ -24,10 +25,31 @@ from .forms import (
     PerbaikanForm,
     ProfileForm,
     RatingPerbaikanForm,
+    validasi_foto_upload,
 )
 from .models import Komentar, Laporan, Lokasi, Pengumuman
 
 staf_only = user_passes_test(lambda u: u.is_staff, login_url="login")
+
+
+def _safe_next_url(request):
+    """Kembalikan URL redirect hanya jika berada pada host yang aman."""
+    next_url = request.POST.get("next") or request.GET.get("next")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return next_url
+    return None
+
+
+def _sanitize_csv_cell(value):
+    """Cegah CSV formula injection pada sel teks yang diawali karakter formula."""
+    text = "" if value is None else str(value)
+    if text.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return "'" + text
+    return text
 
 
 def _ambil_laporan_data(request, mode="semua"):
@@ -302,7 +324,7 @@ def dukung(request, pk):
     else:
         laporan.pendukung.add(request.user)
         messages.success(request, f"Dukungan Anda untuk '{laporan.judul}' telah dicatat!")
-    next_url = request.POST.get("next") or request.GET.get("next")
+    next_url = _safe_next_url(request)
     if next_url:
         return redirect(next_url)
     return redirect("detail", pk=pk)
@@ -322,6 +344,13 @@ def ubah_status(request, pk):
         except (ValueError, TypeError):
             pass
     foto = request.FILES.get("foto_perbaikan")
+    if foto:
+        try:
+            foto = validasi_foto_upload(foto)
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0] if exc.messages else "File foto perbaikan tidak valid.")
+            next_url = _safe_next_url(request)
+            return redirect(next_url or "detail", **({} if next_url else {"pk": pk}))
     if status in dict(Laporan.STATUS):
         services.catat_status(laporan, status, request.user, catatan=catatan, foto_perbaikan=foto, target_selesai=target_selesai)
         status_label = dict(Laporan.STATUS).get(status)
@@ -329,7 +358,7 @@ def ubah_status(request, pk):
         if foto:
             pesan += " Foto hasil perbaikan berhasil diunggah."
         messages.success(request, pesan)
-    next_url = request.POST.get("next") or request.GET.get("next")
+    next_url = _safe_next_url(request)
     if next_url:
         return redirect(next_url)
     return redirect("detail", pk=pk)
@@ -523,21 +552,21 @@ def ekspor_csv(request):
         writer.writerow([
             l.pk,
             l.dibuat.strftime("%Y-%m-%d %H:%M"),
-            l.judul,
-            l.get_kategori_display(),
-            l.lokasi.nama,
-            l.lokasi.gedung,
-            l.get_urgensi_display(),
-            l.get_status_display(),
+            _sanitize_csv_cell(l.judul),
+            _sanitize_csv_cell(l.get_kategori_display()),
+            _sanitize_csv_cell(l.lokasi.nama),
+            _sanitize_csv_cell(l.lokasi.gedung),
+            _sanitize_csv_cell(l.get_urgensi_display()),
+            _sanitize_csv_cell(l.get_status_display()),
             l.skor,
-            l.pelapor.username,
+            _sanitize_csv_cell(l.pelapor.username),
             "Ya" if l.is_anonim else "Tidak",
             l.pendukung.count(),
             l.target_selesai.strftime("%Y-%m-%d") if l.target_selesai else "-",
             l.selesai_pada.strftime("%Y-%m-%d %H:%M") if l.selesai_pada else "-",
-            l.petugas.username if l.petugas else "-",
-            l.catatan_perbaikan.replace("\n", " ") if l.catatan_perbaikan else "-",
-            l.deskripsi.replace("\n", " "),
+            _sanitize_csv_cell(l.petugas.username if l.petugas else "-"),
+            _sanitize_csv_cell(l.catatan_perbaikan.replace("\n", " ") if l.catatan_perbaikan else "-"),
+            _sanitize_csv_cell(l.deskripsi.replace("\n", " ")),
         ])
     return response
 

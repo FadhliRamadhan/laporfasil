@@ -463,3 +463,48 @@ class LaporanTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["notif_count"], 1)
         self.assertEqual(resp.context["notif_items"][0]["judul"], "Lampu berkedip")
+
+    def test_ubah_status_menolak_foto_terlalu_besar(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        laporan = self.buat()
+        self.client.force_login(self.staf)
+        big_file = SimpleUploadedFile("besar.jpg", b"x" * (5 * 1024 * 1024 + 10), content_type="image/jpeg")
+        resp = self.client.post(
+            reverse("ubah_status", args=[laporan.pk]),
+            {"status": "selesai", "foto_perbaikan": big_file},
+        )
+        self.assertEqual(resp.status_code, 302)
+        laporan.refresh_from_db()
+        self.assertEqual(laporan.status, "dilaporkan")
+
+    def test_open_redirect_ditolak_di_dukung_dan_ubah_status(self):
+        laporan = self.buat()
+        self.client.force_login(self.mhs)
+        resp_dukung = self.client.post(
+            reverse("dukung", args=[laporan.pk]),
+            {"next": "https://evil.example.com/phish"},
+        )
+        self.assertRedirects(resp_dukung, reverse("detail", args=[laporan.pk]))
+
+        self.client.force_login(self.staf)
+        resp_status = self.client.post(
+            reverse("ubah_status", args=[laporan.pk]),
+            {"status": "diverifikasi", "next": "https://evil.example.com/phish"},
+        )
+        self.assertRedirects(resp_status, reverse("detail", args=[laporan.pk]))
+
+    def test_ekspor_csv_sanitasi_formula(self):
+        Laporan.objects.create(
+            lokasi=self.lokasi,
+            kategori="sarana",
+            judul="=SUM(A1:A2)",
+            deskripsi="+cmd|' /C calc'!A0",
+            pelapor=self.mhs,
+        )
+        self.client.force_login(self.staf)
+        resp = self.client.get(reverse("ekspor_csv"))
+        self.assertEqual(resp.status_code, 200)
+        body = resp.content.decode("utf-8-sig")
+        self.assertIn("'=SUM(A1:A2)", body)
+        self.assertIn("'+cmd|' /C calc'!A0", body)

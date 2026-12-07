@@ -13,6 +13,14 @@ def _validasi_ukuran_foto(file_obj):
     return file_obj
 
 
+def validasi_foto_upload(file_obj):
+    """Validasi bahwa file upload adalah gambar valid dan berukuran <= 5 MB."""
+    if not file_obj:
+        return None
+    _validasi_ukuran_foto(file_obj)
+    return forms.ImageField().clean(file_obj)
+
+
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = get_user_model()
