@@ -125,20 +125,13 @@
   border: 1px solid var(--ln);
   border-radius: 14px;
   overflow: auto;
-  background: #121715;
-}
-[data-theme="light"] .lapor-map-box {
   background: #FAFBF7;
 }
 .lapor-map-svg {
   display: block;
   width: 100%;
   height: auto;
-  filter: invert(0.9) hue-rotate(180deg) brightness(0.96) contrast(1.04);
   cursor: crosshair;
-}
-[data-theme="light"] .lapor-map-svg {
-  filter: none;
 }
 .lapor-anon-box {
   display: flex;
@@ -388,8 +381,8 @@
       point.y = event.clientY;
       const transformed = point.matrixTransform(svg.getScreenCTM().inverse());
       const viewBox = svg.viewBox.baseVal;
-      const x = Math.max(0, Math.min(100, transformed.x / viewBox.width * 100));
-      const y = Math.max(0, Math.min(100, transformed.y / viewBox.height * 100));
+      const x = Math.max(0, Math.min(100, (transformed.x - viewBox.x) / viewBox.width * 100));
+      const y = Math.max(0, Math.min(100, (transformed.y - viewBox.y) / viewBox.height * 100));
       xInput.value = x.toFixed(3);
       yInput.value = y.toFixed(3);
       coordinates.textContent = "Pin lokasi dipilih pada " + floorSelect.options[floorSelect.selectedIndex].text + ".";

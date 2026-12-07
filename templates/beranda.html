@@ -740,10 +740,8 @@
     .floor-plan-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .floor-plan-controls input { max-width:220px; background:var(--input-bg); border:1px solid var(--input-border); color:var(--input-text); border-radius:8px; padding:8px 10px; }
     .floor-plan-grid { display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:14px; align-items:start; }
-    .floor-plan-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#121715; }
-    [data-theme="light"] .floor-plan-scroll { background:#FAFBF7; }
-    .floor-plan-svg { display:block; width:100%; height:auto; transition:width .15s ease; filter:invert(0.9) hue-rotate(180deg) brightness(0.96) contrast(1.04); }
-    [data-theme="light"] .floor-plan-svg { filter:none; }
+    .floor-plan-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#FAFBF7; }
+    .floor-plan-svg { display:block; width:100%; height:auto; transition:width .15s ease; }
     .floor-room { cursor:pointer; }
     .floor-room:focus { outline:none; }
     .floor-room:focus rect, .floor-room:focus path { stroke:#0D9488; stroke-width:4; }
@@ -758,7 +756,7 @@
   </style>
   <div>
     <h2 id="issue-map-title" style="margin:0; font-size:18px;">Denah Lokasi Isu</h2>
-    <p class="mu" style="margin:4px 0 0;">Denah interaktif Gedung Baru Fasilkom UI. Lantai 2-7 menggunakan skema umum, bukan denah terverifikasi.</p>
+    <p class="mu" style="margin:4px 0 0;">Denah interaktif Gedung Baru Fasilkom UI. Posisi ruang mengikuti denah referensi dan dapat dipilih untuk mencari laporan.</p>
   </div>
   <div class="floor-plan-toolbar">
     <div id="issues-floor-tabs" class="floor-plan-tabs" role="tablist" aria-label="Pilih lantai">

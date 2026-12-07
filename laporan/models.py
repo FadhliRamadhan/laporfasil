@@ -16,7 +16,7 @@ class Lokasi(models.Model):
 
 class Laporan(models.Model):
     FLOOR_CHOICES = [("D", "Lantai Dasar (D)")] + [
-        (str(number), f"Lantai {number}") for number in range(1, 8)
+        (str(number), f"Lantai {number}") for number in (1, 2, 3, 5, 6, 7)
     ]
     KATEGORI = [
         ("kebersihan", "Kebersihan & Sampah"),

@@ -178,6 +178,17 @@ class LaporanTests(TestCase):
         self.assertEqual(out_of_bounds_response.status_code, 200)
         self.assertFalse(Laporan.objects.filter(judul="Pin di luar batas").exists())
 
+        removed_floor_response = self.client.post(reverse("buat"), {
+            "lokasi": "Ruang 2101",
+            "kategori": "listrik",
+            "judul": "Laporan lantai yang dihapus",
+            "deskripsi": "Lantai ini tidak lagi tersedia.",
+            "urgensi": 2,
+            "floor": "4",
+        })
+        self.assertEqual(removed_floor_response.status_code, 200)
+        self.assertFalse(Laporan.objects.filter(judul="Laporan lantai yang dihapus").exists())
+
     def test_peta_hanya_mengirim_laporan_berkoordinat(self):
         self.buat(judul="Tanpa pin")
         self.buat(judul="Dengan pin", floor="2", map_x="40", map_y="60")
@@ -191,8 +202,9 @@ class LaporanTests(TestCase):
         )
         self.assertEqual(
             [floor for floor, _ in response.context["floor_choices"]],
-            ["D", "1", "2", "3", "4", "5", "6", "7"],
+            ["D", "1", "2", "3", "5", "6", "7"],
         )
+        self.assertNotContains(response, 'data-floor="4"')
 
     def test_buat_laporan_ketik_kategori(self):
         self.client.login(username="rani", password="x12345678")
