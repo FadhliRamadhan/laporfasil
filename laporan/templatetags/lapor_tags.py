@@ -82,3 +82,11 @@ def persentase_penyelesaian(selesai, total):
         return "0%"
     persen = round((selesai / total) * 100, 1)
     return f"{persen}%"
+
+
+@register.filter(name="pelapor_untuk")
+def pelapor_untuk(laporan, user):
+    """Menampilkan nama pelapor sesuai hak akses (staf tetap melihat username pelapor anonim)."""
+    if not laporan:
+        return ""
+    return laporan.pelapor_display(user)

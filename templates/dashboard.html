@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static lapor_tags %}
 {% block title %}Dashboard Manajemen Staf - LaporFasil{% endblock %}
 
 {% block content %}
@@ -130,6 +130,10 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Ekspor CSV / Excel
     </a>
+    <a href="{% url 'qr_daftar' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;" title="Daftar dan cetak kode QR ruangan">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/></svg>
+      QR Ruangan
+    </a>
     <a href="{% url 'buat' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Buat Laporan Baru
@@ -157,7 +161,7 @@
   <a href="{% url 'dashboard' %}?status=selesai" class="card card-hover ambient-emerald" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Selesai Diperbaiki</p>
     <p class="num" style="color:#10B981;">{{ selesai_n }}</p>
-    <small class="mu">Kondisi normal</small>
+    <small class="mu">{% if rata_rating %}Rating: {{ rata_rating }}/5 ({{ rating_count }} ulasan){% else %}Kondisi normal{% endif %}</small>
   </a>
   <a href="{% url 'dashboard' %}?urgensi=3" class="card card-hover ambient-amber" style="text-decoration:none; color:inherit; display:block;">
     <p class="mu" style="font-size:12px; font-weight:700; text-transform:uppercase;">Prioritas Mendesak</p>
@@ -231,7 +235,7 @@
     .staff-floor-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .staff-floor-controls input { max-width:220px; background:var(--input-bg); border:1px solid var(--input-border); color:var(--input-text); border-radius:8px; padding:8px 10px; }
     .staff-floor-grid { display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:14px; align-items:start; }
-    .staff-floor-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#FAFBF7; scrollbar-width:none; -ms-overflow-style:none; }
+    .staff-floor-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:var(--map-bg); scrollbar-width:none; -ms-overflow-style:none; }
     .staff-floor-scroll::-webkit-scrollbar { display:none; }
     .staff-floor-svg { display:block; width:100%; height:auto; transition:width .15s ease; }
     .staff-floor-room { cursor:pointer; }
@@ -284,7 +288,7 @@
 
 <!-- DAFTAR LAPORAN UNTUK STAF -->
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-  <h2 style="margin:0;">Daftar Laporan Fasilitas & Kebersihan ({{ total_hasil|default:laporan_list|length }})</h2>
+  <h2 style="margin:0;">Daftar Laporan Fasilitas & Kebersihan ({{ total_hasil }})</h2>
   <span class="mu" style="font-size:13px;">Diurutkan otomatis: Prioritas perbaikan tertinggi di atas</span>
 </div>
 
@@ -351,7 +355,7 @@
           <span>({{ l.lokasi.gedung }})</span>
         </span>
         <span>&bull;</span>
-        <span>{{ l.pelapor_display }}</span>
+        <span>{{ l|pelapor_untuk:user }}</span>
         <span>&bull;</span>
         <span>{{ l.dibuat|date:"d M Y, H:i" }}</span>
         <span>&bull;</span>
@@ -616,12 +620,25 @@ window.addEventListener('click', function(e) {
     const selectionDescription = document.getElementById("staff-issue-selection-description");
     const selectionLink = document.getElementById("staff-issue-selection-link");
     let zoom = 1;
+    let activeFloor = floorTabs.length ? floorTabs[0].dataset.floor : "D";
     let activeRooms = [];
 
     function selectRoom(room) {
+      const needle = room.name.toLocaleLowerCase();
+      const matched = reports.filter(function (report) {
+        return report.floor === activeFloor && (
+          report.lokasi.toLocaleLowerCase().indexOf(needle) !== -1 ||
+          report.judul.toLocaleLowerCase().indexOf(needle) !== -1
+        );
+      });
       selectionTitle.textContent = room.name;
-      selectionDescription.textContent = "Kode ruang: " + room.id + ".";
-      selectionLink.style.display = "none";
+      selectionDescription.textContent = "Kode ruang: " + room.id + " · " + matched.length + " laporan terpin cocok di ruang ini.";
+      selectionLink.href = "?q=" + encodeURIComponent(room.name);
+      selectionLink.textContent = "Filter laporan di ruang ini →";
+      selectionLink.style.display = "inline";
+      svg.querySelectorAll(".floor-room").forEach(function (group) {
+        group.classList.toggle("search-match", group.getAttribute("data-room-id") === room.id);
+      });
     }
 
     function applySearch() {
@@ -654,6 +671,7 @@ window.addEventListener('click', function(e) {
 
     function showFloor(floor) {
       zoom = 1;
+      activeFloor = floor;
       floorTabs.forEach(function (tab) {
         tab.setAttribute("aria-selected", String(tab.dataset.floor === floor));
       });

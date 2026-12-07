@@ -104,6 +104,23 @@
   --glass-border: 1px solid rgba(255, 255, 255, 0.09);
   --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
 
+  --map-bg: #101512;
+  --map-wall: #151C18;
+  --map-wall-stroke: #3B5246;
+  --map-grid: #1B2420;
+  --map-text: #E2F4EA;
+  --map-corridor: #5EEAD4;
+  --map-hatch-bg: #17201B;
+  --map-hatch-stroke: #33473D;
+  --map-cell-0-fill: #182923;
+  --map-cell-0-stroke: #2D5245;
+  --map-cell-1-fill: #24231A;
+  --map-cell-1-stroke: #5A5435;
+  --map-cell-2-fill: #19222E;
+  --map-cell-2-stroke: #34475E;
+  --map-cell-3-fill: #1A241E;
+  --map-cell-3-stroke: #3A5042;
+
   --radius-sm: 8px;
   --radius: 14px;
   --radius-lg: 20px;
@@ -189,6 +206,23 @@
   --chip-hover-bg: rgba(255, 255, 255, 0.85);
   --chip-hover-border: #0D9488;
   --chip-hover-text: #0F1713;
+
+  --map-bg: #FAFBF7;
+  --map-wall: #FAFBF7;
+  --map-wall-stroke: #697C69;
+  --map-grid: #DCE4DA;
+  --map-text: #263D30;
+  --map-corridor: #536747;
+  --map-hatch-bg: #E8EDE4;
+  --map-hatch-stroke: #84937E;
+  --map-cell-0-fill: #E5EEE8;
+  --map-cell-0-stroke: #A8C2B1;
+  --map-cell-1-fill: #F2EEDD;
+  --map-cell-1-stroke: #D4C9A5;
+  --map-cell-2-fill: #E6EAF3;
+  --map-cell-2-stroke: #BBC8DC;
+  --map-cell-3-fill: #E8EDE4;
+  --map-cell-3-stroke: #84937E;
 }
 
 * { box-sizing: border-box; }
@@ -1198,7 +1232,7 @@ footer strong {
           {% if notif_items %}
           <div style="display:flex; flex-direction:column; gap:4px; max-height:280px; overflow:auto;">
             {% for n in notif_items %}
-            <a href="{% url 'detail' n.pk %}" class="notif-item">
+            <a href="{% url 'detail' n.pk %}" class="notif-item" {% if n.dibaca %}style="opacity:0.7;"{% endif %}>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:2px;">
                 <strong style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ n.judul }}</strong>
                 <span class="pill s-{{ n.status }}" style="font-size:10px; padding:2px 7px;">{{ n.status_label }}</span>
@@ -1248,6 +1282,7 @@ footer strong {
       {% if user.is_staff %}
         <a href="{% url 'dashboard' %}">Dashboard Staf</a>
         <a href="{% url 'kelola_pengumuman' %}">Info Pemeliharaan</a>
+        <a href="{% url 'qr_daftar' %}">QR Ruangan</a>
         <a href="{% url 'ekspor_csv' %}">Ekspor CSV</a>
       {% else %}
         <a href="{% url 'beranda' %}">Beranda</a>

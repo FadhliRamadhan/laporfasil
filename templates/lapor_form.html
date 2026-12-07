@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Buat Laporan - LaporFasil{% endblock %}
+{% block title %}{% if edit_mode %}Edit Laporan{% else %}Buat Laporan{% endif %} - LaporFasil{% endblock %}
 
 {% block content %}
 <style>
@@ -125,7 +125,7 @@
   border: 1px solid var(--ln);
   border-radius: 14px;
   overflow: auto;
-  background: #FAFBF7;
+  background: var(--map-bg);
 }
 .lapor-map-svg {
   display: block;
@@ -152,15 +152,64 @@
 [data-theme="light"] .lapor-field-error {
   color: #B91C1C;
 }
+.urgensi-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.urgensi-opt {
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--mu);
+  border-radius: 12px;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  transition: all 0.16s ease;
+}
+.urgensi-opt:hover {
+  border-color: var(--primary-border);
+  color: var(--ink);
+}
+.urgensi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.urgensi-opt[data-val="1"].active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34D399;
+}
+.urgensi-opt[data-val="2"].active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #FBBF24;
+}
+.urgensi-opt[data-val="3"].active {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #F87171;
+}
+[data-theme="light"] .urgensi-opt[data-val="1"].active { color: #047857; }
+[data-theme="light"] .urgensi-opt[data-val="2"].active { color: #B45309; }
+[data-theme="light"] .urgensi-opt[data-val="3"].active { color: #B91C1C; }
 </style>
 
 <div style="max-width: 780px; margin: auto;">
   <div class="lapor-badge-top">
     <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor;"></span>
-    Formulir Aspirasi &amp; Pelaporan
+    {% if edit_mode %}Perbarui Laporan Fasilitas{% else %}Formulir Aspirasi &amp; Pelaporan{% endif %}
   </div>
-  <h1 style="margin: 0 0 8px;">Buat Laporan Kampus</h1>
-  <p class="mu" style="margin-bottom: 22px;">Laporkan fasilitas rusak, tempat kotor/sampah, potensi bahaya keamanan, atau kendala sarana lainnya di kampus.</p>
+  <h1 style="margin: 0 0 8px;">{% if edit_mode %}Edit Laporan Kampus{% else %}Buat Laporan Kampus{% endif %}</h1>
+  <p class="mu" style="margin-bottom: 22px;">{% if edit_mode %}Perbaiki detail, lokasi denah, atau foto selama laporan masih berstatus Dilaporkan.{% else %}Laporkan fasilitas rusak, tempat kotor/sampah, potensi bahaya keamanan, atau kendala sarana lainnya di kampus.{% endif %}</p>
 
   {% if duplikat %}
   <div class="warn">
@@ -178,7 +227,9 @@
       {% csrf_token %}
       {% for field in form %}
         {% if field.name == 'foto' %}
-        <!-- file input tidak diteruskan otomatis -->
+        {% if pending_foto_name %}
+        <p class="mu" style="margin:0 0 10px; font-size:12.5px;">Foto tersimpan sementara: <strong>{{ pending_foto_name }}</strong> (akan otomatis ikut terkirim).</p>
+        {% endif %}
         {% else %}
         <input type="hidden" name="{{ field.name }}" value="{{ field.value|default:'' }}">
         {% endif %}
@@ -226,7 +277,18 @@
         </div>
         <div>
           <label for="{{ form.urgensi.id_for_label }}">{{ form.urgensi.label }}</label>
-          {{ form.urgensi }}
+          <div style="display:none;">{{ form.urgensi }}</div>
+          <div class="urgensi-selector" role="radiogroup" aria-label="Pilih tingkat urgensi">
+            <button type="button" class="urgensi-opt" data-val="1" aria-pressed="false">
+              <span class="urgensi-dot" style="background:#10B981;"></span>Rendah
+            </button>
+            <button type="button" class="urgensi-opt" data-val="2" aria-pressed="false">
+              <span class="urgensi-dot" style="background:#F59E0B;"></span>Sedang
+            </button>
+            <button type="button" class="urgensi-opt" data-val="3" aria-pressed="false">
+              <span class="urgensi-dot" style="background:#EF4444;"></span>Tinggi
+            </button>
+          </div>
           {% if form.urgensi.errors %}<div class="lapor-field-error">{{ form.urgensi.errors|striptags }}</div>{% endif %}
         </div>
       </div>
@@ -327,14 +389,33 @@
     </datalist>
 
     <div style="margin-top: 24px; display: flex; gap: 12px; align-items: center;">
-      <button type="submit" class="btn btn-primary" style="flex: 1;">Kirim Laporan</button>
-      <a href="{% url 'beranda' %}" class="btn alt">Batal</a>
+      <button type="submit" class="btn btn-primary" style="flex: 1;">{% if edit_mode %}Simpan Perubahan{% else %}Kirim Laporan{% endif %}</button>
+      <a href="{% if edit_mode %}{% url 'detail' laporan.pk %}{% else %}{% url 'beranda' %}{% endif %}" class="btn alt">Batal</a>
     </div>
   </form>
 </div>
 <script src="{% static 'laporan/maps/floor-plans.js' %}"></script>
 <script>
   (function () {
+    const urgensiSelect = document.getElementById("id_urgensi");
+    const urgensiBtns = Array.from(document.querySelectorAll(".urgensi-opt"));
+    if (urgensiSelect && urgensiBtns.length) {
+      function syncUrgensi() {
+        const current = String(urgensiSelect.value || "2");
+        urgensiBtns.forEach(function (btn) {
+          const isSelected = btn.dataset.val === current;
+          btn.classList.toggle("active", isSelected);
+          btn.setAttribute("aria-pressed", String(isSelected));
+        });
+      }
+      urgensiBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          urgensiSelect.value = btn.dataset.val;
+          syncUrgensi();
+        });
+      });
+      syncUrgensi();
+    }
     const fotoInput = document.getElementById("id_foto");
     const previewWrap = document.getElementById("foto-preview-wrap");
     const previewImg = document.getElementById("foto-preview-img");
@@ -363,10 +444,12 @@
     const svg = document.getElementById("report-location-map");
     if (!svg || !window.LaporFasilFloorPlans) return;
     const floorSelect = document.getElementById("id_floor");
+    const lokasiInput = document.getElementById("id_lokasi");
     const xInput = document.getElementById("id_map_x");
     const yInput = document.getElementById("id_map_y");
     const coordinates = document.getElementById("report-location-coordinates");
     let zoom = 1;
+    let selectedRoomName = "";
 
     function renderMap() {
       const hasPin = xInput.value !== "" && yInput.value !== "";
@@ -385,19 +468,34 @@
       const y = Math.max(0, Math.min(100, (transformed.y - viewBox.y) / viewBox.height * 100));
       xInput.value = x.toFixed(3);
       yInput.value = y.toFixed(3);
-      coordinates.textContent = "Pin lokasi dipilih pada " + floorSelect.options[floorSelect.selectedIndex].text + ".";
+      const roomPart = selectedRoomName ? " (" + selectedRoomName + ")" : "";
+      coordinates.textContent = "Pin lokasi dipilih pada " + floorSelect.options[floorSelect.selectedIndex].text + roomPart + ".";
       renderMap();
     }
 
+    svg.addEventListener("floorroomselect", function (event) {
+      selectedRoomName = event.detail && event.detail.name ? event.detail.name : "";
+      if (selectedRoomName && lokasiInput) {
+        lokasiInput.value = selectedRoomName + ", Gedung Baru Fasilkom UI";
+      }
+    });
+
     floorSelect.addEventListener("change", function () {
       zoom = 1;
+      selectedRoomName = "";
       xInput.value = "";
       yInput.value = "";
       coordinates.textContent = "Belum ada pin lokasi.";
       renderMap();
     });
-    svg.addEventListener("click", setPin);
+    svg.addEventListener("click", function (event) {
+      if (!event.target.closest || !event.target.closest(".floor-room")) {
+        selectedRoomName = "";
+      }
+      setPin(event);
+    });
     document.getElementById("clear-report-location").addEventListener("click", function () {
+      selectedRoomName = "";
       xInput.value = "";
       yInput.value = "";
       coordinates.textContent = "Belum ada pin lokasi.";

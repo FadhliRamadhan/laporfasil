@@ -1,10 +1,10 @@
 (function (global) {
   const namespace = "http://www.w3.org/2000/svg";
   const colors = [
-    { fill: "#e5eee8", stroke: "#a8c2b1" },
-    { fill: "#f2eedd", stroke: "#d4c9a5" },
-    { fill: "#e6eaf3", stroke: "#bbc8dc" },
-    { fill: "#e8ede4", stroke: "#84937e" }
+    { fill: "var(--map-cell-0-fill, #e5eee8)", stroke: "var(--map-cell-0-stroke, #a8c2b1)" },
+    { fill: "var(--map-cell-1-fill, #f2eedd)", stroke: "var(--map-cell-1-stroke, #d4c9a5)" },
+    { fill: "var(--map-cell-2-fill, #e6eaf3)", stroke: "var(--map-cell-2-stroke, #bbc8dc)" },
+    { fill: "var(--map-cell-3-fill, #e8ede4)", stroke: "var(--map-cell-3-stroke, #84937e)" }
   ];
 
   function cell(x, y, right, bottom, name, type, label) {
@@ -233,7 +233,7 @@
       x: x,
       y: y - (lines.length - 1) * 9,
       "text-anchor": "middle",
-      fill: color || "#263d30",
+      fill: color || "var(--map-text, #263d30)",
       "font-family": "Arial, sans-serif",
       "font-size": size || 18,
       "pointer-events": "none"
@@ -339,33 +339,33 @@
       id: "floor-grid", width: "30", height: "30", patternUnits: "userSpaceOnUse"
     });
     grid.appendChild(node("path", {
-      d: "M30 0H0V30", fill: "none", stroke: "#dce4da", "stroke-width": "1"
+      d: "M30 0H0V30", fill: "none", stroke: "var(--map-grid, #dce4da)", "stroke-width": "1"
     }));
     const hatchPattern = node("pattern", {
       id: "floor-hatch", width: "10", height: "10", patternUnits: "userSpaceOnUse",
       patternTransform: "rotate(40)"
     });
-    hatchPattern.appendChild(node("rect", { width: "10", height: "10", fill: "#e8ede4" }));
-    hatchPattern.appendChild(node("path", { d: "M0 0V10", stroke: "#84937e", "stroke-width": "3" }));
+    hatchPattern.appendChild(node("rect", { width: "10", height: "10", fill: "var(--map-hatch-bg, #e8ede4)" }));
+    hatchPattern.appendChild(node("path", { d: "M0 0V10", stroke: "var(--map-hatch-stroke, #84937e)", "stroke-width": "3" }));
     defs.append(grid, hatchPattern);
     svg.appendChild(defs);
     svg.appendChild(node("rect", {
       x: view[0], y: view[1], width: view[2], height: view[3], fill: "url(#floor-grid)"
     }));
     svg.appendChild(node("path", {
-      d: layout.wall, fill: "#fafbf7", stroke: "#697c69", "stroke-width": "2.5"
+      d: layout.wall, fill: "var(--map-wall, #fafbf7)", stroke: "var(--map-wall-stroke, #697c69)", "stroke-width": "2.5"
     }));
     layout.cells.forEach(function (item, index) {
       addCell(svg, floor, item, index, layout.rooms);
     });
     if (layout.divider) {
       svg.appendChild(node("path", {
-        d: layout.divider, stroke: "#697c69", "stroke-width": "2",
+        d: layout.divider, stroke: "var(--map-wall-stroke, #697c69)", "stroke-width": "2",
         "stroke-dasharray": "9 8", "pointer-events": "none"
       }));
     }
     layout.corridors.forEach(function (position, index) {
-      addText(svg, position[0], position[1], ["KORIDOR"], 18, "#536747");
+      addText(svg, position[0], position[1], ["KORIDOR"], 18, "var(--map-corridor, #536747)");
     });
   }
 

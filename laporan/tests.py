@@ -444,6 +444,7 @@ class LaporanTests(TestCase):
             )
         resp1 = self.client.get(reverse("daftar_laporan"))
         self.assertEqual(resp1.status_code, 200)
+        self.assertContains(resp1, "Daftar Aspirasi & Laporan Kampus (12)")
         self.assertEqual(len(resp1.context["laporan_list"]), 10)
         self.assertEqual(resp1.context["page_obj"].paginator.num_pages, 2)
 
@@ -490,7 +491,7 @@ class LaporanTests(TestCase):
         self.client.force_login(self.staf)
         resp_status = self.client.post(
             reverse("ubah_status", args=[laporan.pk]),
-            {"status": "diverifikasi", "next": "https://evil.example.com/phish"},
+            {"status": "diverifikasi", "next": "//evil.example/phishing"},
         )
         self.assertRedirects(resp_status, reverse("detail", args=[laporan.pk]))
 
@@ -508,3 +509,156 @@ class LaporanTests(TestCase):
         body = resp.content.decode("utf-8-sig")
         self.assertIn("'=SUM(A1:A2)", body)
         self.assertIn("'+cmd|' /C calc'!A0", body)
+
+    def test_notifikasi_ditandai_dibaca_saat_buka_detail(self):
+        from .models import RiwayatStatus
+
+        laporan = Laporan.objects.create(
+            lokasi=self.lokasi, kategori="listrik", judul="Stopkontak rusak", pelapor=self.mhs
+        )
+        RiwayatStatus.objects.create(
+            laporan=laporan, status="dikerjakan", catatan="Sedang dicek"
+        )
+        self.client.force_login(self.mhs)
+        resp_before = self.client.get(reverse("beranda"))
+        self.assertEqual(resp_before.context["notif_count"], 1)
+
+        self.client.get(reverse("detail", args=[laporan.pk]))
+        resp_after = self.client.get(reverse("beranda"))
+        self.assertEqual(resp_after.context["notif_count"], 0)
+        self.assertTrue(resp_after.context["notif_items"][0]["dibaca"])
+
+    def test_pelapor_anonim_tampil_untuk_staf_di_detail_dan_dashboard(self):
+        laporan = self.buat(judul="Pintu rusak rahasia", is_anonim=True)
+
+        resp_publik = self.client.get(reverse("detail", args=[laporan.pk]))
+        self.assertContains(resp_publik, "Warga Kampus (Anonim)")
+        self.assertNotContains(resp_publik, "rani (Anonim)")
+
+        self.client.force_login(self.staf)
+        resp_staf_detail = self.client.get(reverse("detail", args=[laporan.pk]))
+        self.assertContains(resp_staf_detail, "rani (Anonim)")
+
+        resp_staf_dash = self.client.get(reverse("dashboard"))
+        self.assertContains(resp_staf_dash, "rani (Anonim)")
+        self.assertContains(resp_staf_dash, reverse("qr_daftar"))
+
+    def test_kategori_kustom_muncul_di_filter(self):
+        self.buat(kategori="jaringan-internet", judul="WiFi putus")
+        resp = self.client.get(reverse("daftar_laporan"))
+        kode_list = [kode for kode, _ in resp.context["kategori_list"]]
+        self.assertIn("jaringan-internet", kode_list)
+
+    def test_foto_tetap_tersimpan_saat_lewati_peringatan_duplikat(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.buat(kategori="ac", judul="AC bocor lama")
+        self.client.force_login(self.mhs)
+        tiny_png = (
+            b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+            b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc```\x00\x00"
+            b"\x00\x04\x00\x01\xf6\x178U\x00\x00\x00\x00IEND\xaeB`\x82"
+        )
+        foto = SimpleUploadedFile("bukti.png", tiny_png, content_type="image/png")
+        resp_dup = self.client.post(reverse("buat"), {
+            "lokasi": "Ruang 2101",
+            "kategori": "AC",
+            "judul": "AC bocor baru",
+            "deskripsi": "Menetes lagi",
+            "urgensi": 2,
+            "floor": "D",
+            "foto": foto,
+        })
+        self.assertEqual(resp_dup.status_code, 200)
+        self.assertContains(resp_dup, "bukti.png")
+
+        resp_confirm = self.client.post(reverse("buat"), {
+            "lokasi": "Ruang 2101",
+            "kategori": "AC",
+            "judul": "AC bocor baru",
+            "deskripsi": "Menetes lagi",
+            "urgensi": 2,
+            "floor": "D",
+            "tetap_kirim": "1",
+        })
+        self.assertEqual(resp_confirm.status_code, 302)
+        lap = Laporan.objects.get(judul="AC bocor baru")
+        self.assertTrue(bool(lap.foto))
+        if lap.foto:
+            lap.foto.delete(save=False)
+
+    def test_dashboard_menampilkan_rata_rating(self):
+        self.buat(status="selesai", rating_perbaikan=5)
+        self.buat(status="selesai", rating_perbaikan=4)
+        self.client.force_login(self.staf)
+        resp = self.client.get(reverse("dashboard"))
+        self.assertEqual(resp.context["rata_rating"], 4.5)
+        self.assertEqual(resp.context["rating_count"], 2)
+        self.assertContains(resp, "Rating: 4,5/5 (2 ulasan)")
+
+    def test_pelapor_edit_dan_hapus_laporan_saat_dilaporkan(self):
+        laporan = self.buat(judul="Proyektor redup", status="dilaporkan")
+        lain = User.objects.create_user("budi", password="x12345678")
+
+        # User lain dilarang edit/hapus
+        self.client.force_login(lain)
+        self.assertEqual(self.client.get(reverse("edit_laporan", args=[laporan.pk])).status_code, 403)
+        self.assertEqual(self.client.post(reverse("hapus_laporan", args=[laporan.pk])).status_code, 403)
+
+        # Pelapor dapat mengedit saat status masih 'dilaporkan'
+        self.client.force_login(self.mhs)
+        resp_get = self.client.get(reverse("edit_laporan", args=[laporan.pk]))
+        self.assertEqual(resp_get.status_code, 200)
+        self.assertContains(resp_get, "Edit Laporan Kampus")
+
+        resp_post = self.client.post(reverse("edit_laporan", args=[laporan.pk]), {
+            "lokasi": "Ruang 2101",
+            "kategori": "sarana",
+            "judul": "Proyektor mati total",
+            "deskripsi": "Sudah tidak menyala",
+            "urgensi": 3,
+            "floor": "2",
+        })
+        self.assertRedirects(resp_post, reverse("detail", args=[laporan.pk]))
+        laporan.refresh_from_db()
+        self.assertEqual(laporan.judul, "Proyektor mati total")
+        self.assertEqual(laporan.urgensi, 3)
+
+        # Jika sudah diproses staf, tidak bisa diedit maupun dihapus
+        laporan.status = "dikerjakan"
+        laporan.save(update_fields=["status"])
+        resp_locked_edit = self.client.get(reverse("edit_laporan", args=[laporan.pk]))
+        self.assertRedirects(resp_locked_edit, reverse("detail", args=[laporan.pk]))
+        resp_locked_del = self.client.post(reverse("hapus_laporan", args=[laporan.pk]))
+        self.assertRedirects(resp_locked_del, reverse("detail", args=[laporan.pk]))
+        self.assertTrue(Laporan.objects.filter(pk=laporan.pk).exists())
+
+        # Kembalikan ke dilaporkan -> pelapor bisa membatalkan/menghapus
+        laporan.status = "dilaporkan"
+        laporan.save(update_fields=["status"])
+        resp_del = self.client.post(reverse("hapus_laporan", args=[laporan.pk]))
+        self.assertRedirects(resp_del, reverse("laporan_saya"))
+        self.assertFalse(Laporan.objects.filter(pk=laporan.pk).exists())
+
+    def test_dukung_ajax_mengembalikan_json(self):
+        laporan = self.buat(judul="Keran patah")
+        self.client.force_login(self.mhs)
+
+        resp1 = self.client.post(
+            reverse("dukung", args=[laporan.pk]),
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(resp1.status_code, 200)
+        data1 = resp1.json()
+        self.assertTrue(data1["supported"])
+        self.assertEqual(data1["count"], 1)
+        self.assertGreaterEqual(data1["skor"], 45)
+
+        resp2 = self.client.post(
+            reverse("dukung", args=[laporan.pk]),
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(resp2.status_code, 200)
+        data2 = resp2.json()
+        self.assertFalse(data2["supported"])
+        self.assertEqual(data2["count"], 0)

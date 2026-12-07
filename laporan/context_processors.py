@@ -32,15 +32,19 @@ def notifikasi_pengguna(request):
         .select_related("laporan", "laporan__lokasi")
         .order_by("-waktu")[:5]
     )
+    seen_ids = set(request.session.get("seen_riwayat_ids", []))
     items = [
         {
             "pk": r.laporan.pk,
+            "riwayat_id": r.pk,
             "judul": r.laporan.judul,
             "pesan": r.catatan or f"Status diperbarui menjadi {r.get_status_display()}",
             "status": r.status,
             "status_label": r.get_status_display(),
             "waktu": r.waktu,
+            "dibaca": r.pk in seen_ids,
         }
         for r in riwayat
     ]
-    return {"notif_items": items, "notif_count": len(items)}
+    unread_count = sum(1 for item in items if not item["dibaca"])
+    return {"notif_items": items, "notif_count": unread_count}

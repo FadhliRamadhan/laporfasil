@@ -1,6 +1,8 @@
 import csv
 import datetime
 import io
+import os
+import uuid
 
 import qrcode
 from django.contrib import messages
@@ -8,9 +10,11 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Q
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -19,6 +23,7 @@ from django.views.decorators.http import require_POST
 
 from . import services
 from .forms import (
+    MAX_UPLOAD_SIZE_BYTES,
     KomentarForm,
     LaporanForm,
     PengumumanForm,
@@ -32,7 +37,7 @@ from .models import Komentar, Laporan, Lokasi, Pengumuman
 staf_only = user_passes_test(lambda u: u.is_staff, login_url="login")
 
 
-def _safe_next_url(request):
+def _safe_next_url(request, fallback_url=None):
     """Kembalikan URL redirect hanya jika berada pada host yang aman."""
     next_url = request.POST.get("next") or request.GET.get("next")
     if next_url and url_has_allowed_host_and_scheme(
@@ -41,7 +46,7 @@ def _safe_next_url(request):
         require_https=request.is_secure(),
     ):
         return next_url
-    return None
+    return fallback_url
 
 
 def _sanitize_csv_cell(value):
@@ -50,6 +55,27 @@ def _sanitize_csv_cell(value):
     if text.startswith(("=", "+", "-", "@", "\t", "\r")):
         return "'" + text
     return text
+
+
+def _daftar_kategori_filter():
+    bawaan = list(Laporan.KATEGORI)
+    kode_bawaan = {kode for kode, _ in bawaan}
+    kustom = (
+        Laporan.objects.exclude(kategori__in=kode_bawaan)
+        .values_list("kategori", flat=True)
+        .distinct()
+        .order_by("kategori")
+    )
+    for kode in kustom:
+        if kode:
+            bawaan.append((kode, kode.replace("-", " ").title()))
+    return bawaan
+
+
+def _hapus_foto_sementara(request):
+    temp_name = request.session.pop("pending_lapor_foto", None)
+    if temp_name and default_storage.exists(temp_name):
+        default_storage.delete(temp_name)
 
 
 def _ambil_laporan_data(request, mode="semua"):
@@ -153,7 +179,7 @@ def _ambil_laporan_data(request, mode="semua"):
         "status_filter": status_filter,
         "sort": sort,
         "q": q,
-        "kategori_list": Laporan.KATEGORI,
+        "kategori_list": _daftar_kategori_filter(),
         "status_list": Laporan.STATUS,
         "pengumuman_list": pengumuman_list,
         "user_stats": user_stats,
@@ -247,19 +273,41 @@ def buat(request):
     awal = Lokasi.objects.filter(kode=request.GET.get("lokasi")).first()
     form = LaporanForm(request.POST or None, request.FILES or None, initial={"lokasi": awal})
     duplikat = []
+    pending_foto_name = ""
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         duplikat = services.cari_duplikat(data["lokasi"], data["kategori"])
         if not duplikat or request.POST.get("tetap_kirim"):
             laporan = form.save(commit=False)
             laporan.pelapor = request.user
+            temp_name = request.session.pop("pending_lapor_foto", None)
+            if not laporan.foto and temp_name and default_storage.exists(temp_name):
+                with default_storage.open(temp_name, "rb") as temp_file:
+                    laporan.foto.save(os.path.basename(temp_name), File(temp_file), save=False)
+                default_storage.delete(temp_name)
+            elif temp_name and default_storage.exists(temp_name):
+                default_storage.delete(temp_name)
             laporan.save()
             services.catat_status(laporan, "dilaporkan", request.user)
             messages.success(request, "Laporan terkirim.")
             return redirect("detail", pk=laporan.pk)
+
+        uploaded = request.FILES.get("foto")
+        if uploaded:
+            _hapus_foto_sementara(request)
+            safe_name = os.path.basename(uploaded.name)
+            saved_path = default_storage.save(f"temp_lapor/{uuid.uuid4().hex}_{safe_name}", uploaded)
+            request.session["pending_lapor_foto"] = saved_path
+            pending_foto_name = safe_name
+        elif request.session.get("pending_lapor_foto"):
+            pending_foto_name = os.path.basename(request.session["pending_lapor_foto"]).split("_", 1)[-1]
+    elif request.method == "GET":
+        _hapus_foto_sementara(request)
+
     return render(request, "lapor_form.html", {
         "form": form,
         "duplikat": duplikat,
+        "pending_foto_name": pending_foto_name,
         "semua_lokasi": Lokasi.objects.all(),
         "semua_kategori": Laporan.KATEGORI,
         "floor_choices": Laporan.FLOOR_CHOICES,
@@ -269,9 +317,16 @@ def buat(request):
 def detail(request, pk):
     laporan = services.dengan_skor(
         get_object_or_404(Laporan.objects.select_related("lokasi", "pelapor", "petugas"), pk=pk))
+    riwayat_qs = laporan.riwayat.select_related("oleh")
+    if request.user.is_authenticated and request.user.pk == laporan.pelapor_id:
+        seen_ids = list(request.session.get("seen_riwayat_ids", []))
+        seen_set = set(seen_ids)
+        baru = [r.pk for r in riwayat_qs if r.status != "dilaporkan" and r.pk not in seen_set]
+        if baru:
+            request.session["seen_riwayat_ids"] = (seen_ids + baru)[-100:]
     return render(request, "detail.html", {
         "l": laporan,
-        "riwayat": laporan.riwayat.select_related("oleh"),
+        "riwayat": riwayat_qs,
         "komentar_list": laporan.komentar.select_related("penulis"),
         "komentar_form": KomentarForm(),
         "mendukung": request.user.is_authenticated and laporan.pendukung.filter(pk=request.user.pk).exists(),
@@ -315,19 +370,74 @@ def tambah_komentar(request, pk):
 
 
 @login_required
+def edit_laporan(request, pk):
+    laporan = get_object_or_404(Laporan.objects.select_related("lokasi"), pk=pk)
+    if laporan.pelapor_id != request.user.pk:
+        raise PermissionDenied
+    if laporan.status != "dilaporkan":
+        messages.error(request, "Laporan hanya dapat diedit selama statusnya masih 'Dilaporkan'.")
+        return redirect("detail", pk=pk)
+
+    form = LaporanForm(request.POST or None, request.FILES or None, instance=laporan)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Perubahan laporan Anda berhasil disimpan.")
+        return redirect("detail", pk=laporan.pk)
+
+    return render(request, "lapor_form.html", {
+        "form": form,
+        "edit_mode": True,
+        "laporan": laporan,
+        "duplikat": [],
+        "pending_foto_name": "",
+        "semua_lokasi": Lokasi.objects.all(),
+        "semua_kategori": Laporan.KATEGORI,
+        "floor_choices": Laporan.FLOOR_CHOICES,
+    })
+
+
+@login_required
+@require_POST
+def hapus_laporan(request, pk):
+    laporan = get_object_or_404(Laporan, pk=pk)
+    if laporan.pelapor_id != request.user.pk:
+        raise PermissionDenied
+    if laporan.status != "dilaporkan":
+        messages.error(request, "Laporan yang sudah diproses staf tidak dapat dibatalkan.")
+        return redirect("detail", pk=pk)
+
+    judul = laporan.judul
+    laporan.delete()
+    messages.info(request, f"Laporan '{judul}' telah dibatalkan dan dihapus.")
+    return redirect("laporan_saya")
+
+
+@login_required
 @require_POST
 def dukung(request, pk):
     laporan = get_object_or_404(Laporan, pk=pk)
     if laporan.pendukung.filter(pk=request.user.pk).exists():
         laporan.pendukung.remove(request.user)
-        messages.info(request, f"Dukungan untuk '{laporan.judul}' dibatalkan.")
+        supported = False
+        pesan = f"Dukungan untuk '{laporan.judul}' dibatalkan."
     else:
         laporan.pendukung.add(request.user)
-        messages.success(request, f"Dukungan Anda untuk '{laporan.judul}' telah dicatat!")
-    next_url = _safe_next_url(request)
-    if next_url:
-        return redirect(next_url)
-    return redirect("detail", pk=pk)
+        supported = True
+        pesan = f"Dukungan Anda untuk '{laporan.judul}' telah dicatat!"
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({
+            "supported": supported,
+            "count": laporan.pendukung.count(),
+            "skor": services.skor_prioritas(laporan),
+            "message": pesan,
+        })
+
+    if supported:
+        messages.success(request, pesan)
+    else:
+        messages.info(request, pesan)
+    return redirect(_safe_next_url(request, reverse("detail", args=[pk])))
 
 
 @staf_only
@@ -349,8 +459,7 @@ def ubah_status(request, pk):
             foto = validasi_foto_upload(foto)
         except ValidationError as exc:
             messages.error(request, exc.messages[0] if exc.messages else "File foto perbaikan tidak valid.")
-            next_url = _safe_next_url(request)
-            return redirect(next_url or "detail", **({} if next_url else {"pk": pk}))
+            return redirect(_safe_next_url(request, reverse("detail", args=[pk])))
     if status in dict(Laporan.STATUS):
         services.catat_status(laporan, status, request.user, catatan=catatan, foto_perbaikan=foto, target_selesai=target_selesai)
         status_label = dict(Laporan.STATUS).get(status)
@@ -358,10 +467,7 @@ def ubah_status(request, pk):
         if foto:
             pesan += " Foto hasil perbaikan berhasil diunggah."
         messages.success(request, pesan)
-    next_url = _safe_next_url(request)
-    if next_url:
-        return redirect(next_url)
-    return redirect("detail", pk=pk)
+    return redirect(_safe_next_url(request, reverse("detail", args=[pk])))
 
 
 @staf_only
@@ -434,6 +540,11 @@ def dashboard(request):
 
     mendesak_n = sum(1 for l in [services.dengan_skor(x) for x in aktif_qs] if l.skor >= 80)
     rata = services.rata_rata_hari(selesai_qs)
+    rating_agg = selesai_qs.filter(rating_perbaikan__isnull=False).aggregate(
+        avg=Avg("rating_perbaikan"), cnt=Count("id")
+    )
+    rata_rating = round(rating_agg["avg"], 1) if rating_agg["avg"] is not None else None
+    rating_count = rating_agg["cnt"] or 0
     map_reports = [
         {
             "floor": l.floor,
@@ -464,10 +575,12 @@ def dashboard(request):
         "dikerjakan_n": dikerjakan_n,
         "mendesak_n": mendesak_n,
         "rata": rata,
+        "rata_rating": rata_rating,
+        "rating_count": rating_count,
         "per_lokasi": per_lokasi,
         "prioritas": [l for l in laporan_list if l.status != "selesai"][:5],
         "status_list": Laporan.STATUS,
-        "kategori_list": Laporan.KATEGORI,
+        "kategori_list": _daftar_kategori_filter(),
         "urgensi_list": Laporan.URGENSI,
         "status_filter": status_filter,
         "kategori_filter": kategori_filter,
