@@ -9,7 +9,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Avg, Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -147,6 +147,20 @@ def beranda(request):
         return redirect("dashboard")
     context = _ambil_laporan_data(request, mode="semua")
     context["is_beranda"] = True
+
+    selesai_qs = Laporan.objects.filter(status="selesai").select_related("lokasi").order_by("-selesai_pada", "-dibuat")
+    total_semua = context["total_kampus"]
+    total_selesai = selesai_qs.count()
+    rating_agg = selesai_qs.filter(rating_perbaikan__isnull=False).aggregate(
+        avg=Avg("rating_perbaikan"), cnt=Count("rating_perbaikan")
+    )
+    context["recent_selesai"] = selesai_qs[:4]
+    context["kinerja_kampus"] = {
+        "avg_rating": round(rating_agg["avg"], 1) if rating_agg["avg"] else None,
+        "rating_count": rating_agg["cnt"] or 0,
+        "total_selesai": total_selesai,
+        "persen_selesai": round(total_selesai * 100 / total_semua) if total_semua else 0,
+    }
     return render(request, "beranda.html", context)
 
 

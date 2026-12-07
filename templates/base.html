@@ -963,6 +963,11 @@ footer strong {
 .mobile-bottom-nav {
   display: none;
 }
+@media (max-width: 480px) {
+  #sound-toggle {
+    display: none;
+  }
+}
 @media (max-width: 900px) {
   header {
     top: 0;
@@ -973,7 +978,8 @@ footer strong {
     border-left: none;
     border-right: none;
     border-top: none;
-    padding: 10px 16px;
+    padding: 10px 14px;
+    gap: 8px;
   }
   .nav-center-menu {
     display: none;
@@ -983,6 +989,27 @@ footer strong {
   }
   .btn-pill-cta {
     display: none;
+  }
+  .brand-text {
+    font-size: 16px;
+  }
+  .brand-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+  .user-profile-capsule {
+    padding: 3px 8px;
+    gap: 4px;
+  }
+  .user-profile-link {
+    font-size: 12px;
+  }
+  .theme-toggle-btn {
+    width: 31px;
+    height: 31px;
+  }
+  .nav-right-actions {
+    gap: 5px;
   }
   .mobile-bottom-nav {
     display: flex;
