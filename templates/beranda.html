@@ -205,7 +205,7 @@
 
 /* FEED TABS & REFINED CARD THEME */
 .feed-tabs-nav {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   padding: 6px;
@@ -213,15 +213,21 @@
   border: 1px solid var(--ln);
   border-radius: 16px;
   overflow-x: auto;
-  max-width: 100%;
-  margin-bottom: 20px;
+  width: 100%;
+  margin-bottom: 14px;
   box-shadow: var(--shadow-sm);
+  scrollbar-width: none;
+}
+.feed-tabs-nav::-webkit-scrollbar {
+  display: none;
 }
 .feed-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
   gap: 7px;
-  padding: 9px 16px;
+  padding: 10px 14px;
   border-radius: 11px;
   font-size: 13.5px;
   font-weight: 600;
@@ -230,6 +236,104 @@
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (max-width: 720px) {
+  .feed-tab {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+  }
+}
+/* FILTER TOOLBAR PROPORTIONAL LAYOUT */
+.filter-toolbar-card {
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+.filter-search-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.9fr) minmax(145px, 0.85fr) minmax(175px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.filter-search-input-wrap {
+  position: relative;
+}
+.filter-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mu);
+  pointer-events: none;
+}
+.filter-search-grid input[type="text"],
+.filter-search-grid select {
+  width: 100%;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  margin: 0;
+}
+.filter-search-grid input[type="text"] {
+  padding-left: 38px;
+}
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-actions .btn {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.filter-divider {
+  height: 1px;
+  background: var(--ln);
+  margin: 14px 0 12px;
+  opacity: 0.75;
+}
+.filter-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+}
+.filter-chips-row .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.filter-chips-row .chip svg {
+  flex-shrink: 0;
+}
+@media (max-width: 960px) {
+  .filter-search-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filter-search-input-wrap {
+    grid-column: 1 / -1;
+  }
+  .filter-actions {
+    grid-column: 1 / -1;
+  }
+  .filter-actions .btn {
+    flex: 1;
+  }
+}
+@media (max-width: 560px) {
+  .filter-toolbar-card {
+    padding: 14px;
+  }
+  .filter-search-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .feed-tab:hover {
   color: var(--ink);
@@ -805,18 +909,18 @@
 </div>
 
 <!-- TOOLBAR PENCARIAN & FILTER -->
-<div class="card" style="padding:16px 20px; margin-bottom:24px;">
+<div class="card filter-toolbar-card">
   <form method="get" action="{{ request.path }}" style="margin:0;">
     {% if tab and tab != mode %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
 
-    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-      <div style="flex:2; min-width:240px; position:relative;">
-        <input type="text" name="q" value="{{ q }}" placeholder="Cari laporan, fasilitas, ruangan, gedung, atau masalah..." style="height:42px; padding-left:38px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; left:12px; top:13px; pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <div class="filter-search-grid">
+      <div class="filter-search-input-wrap">
+        <input type="text" name="q" value="{{ q }}" placeholder="Cari laporan, fasilitas, ruangan, gedung, atau masalah...">
+        <svg class="filter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
 
-      <div style="flex:1; min-width:140px;">
-        <select name="status" style="height:42px;">
+      <div>
+        <select name="status">
           <option value="">Semua Status</option>
           {% for code, label in status_list %}
           <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
@@ -824,24 +928,26 @@
         </select>
       </div>
 
-      <div style="flex:1; min-width:150px;">
-        <select name="sort" style="height:42px;">
+      <div>
+        <select name="sort">
           <option value="prioritas" {% if sort == "prioritas" %}selected{% endif %}>Urut: Prioritas Tertinggi</option>
           <option value="terbaru" {% if sort == "terbaru" %}selected{% endif %}>Urut: Laporan Terbaru</option>
           <option value="populer" {% if sort == "populer" %}selected{% endif %}>Urut: Dukungan Terbanyak</option>
         </select>
       </div>
 
-      <div style="display:flex; gap:8px;">
-        <button type="submit" class="btn sm" style="height:42px; padding:0 18px;">Cari</button>
+      <div class="filter-actions">
+        <button type="submit" class="btn sm">Cari</button>
         {% if q or status_filter or kategori or sort != "prioritas" %}
-        <a href="{{ request.path }}#daftar-laporan" class="btn sm alt" style="height:42px; line-height:40px; padding:0 14px;">Reset</a>
+        <a href="{{ request.path }}#daftar-laporan" class="btn sm alt">Reset</a>
         {% endif %}
       </div>
     </div>
 
+    <div class="filter-divider"></div>
+
     <!-- CHIPS KATEGORI (CLEAN MODERN SVGS) -->
-    <div class="chips" style="margin-top:14px; margin-bottom:0;">
+    <div class="chips filter-chips-row">
       <a class="chip {% if not kategori %}on{% endif %}" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if sort != 'prioritas' %}sort={{ sort }}&{% endif %}{% if q %}q={{ q }}&{% endif %}#daftar-laporan">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:3px;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
         Semua Isu
