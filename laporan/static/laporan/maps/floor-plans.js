@@ -101,7 +101,7 @@
       wall: outline(55,514,1478,806,492,744),
       corridors: [[381,663]],
       cells: [
-        Object.assign(cell(55,514,202,744,"Studio Lt. 1",0,"Studio"), { shape:"M55 514H202V685H287V744H55Z" }),
+        Object.assign(cell(55,514,202,744,"Stulo Lt. 1",0,"Stulo"), { shape:"M55 514H202V685H287V744H55Z" }),
         ...["A1.01","A1.02","A1.03","A1.04"].map(function (code, index) {
           return cell([202,274,347,419][index],514,[274,347,419,493][index],627,"Lab " + code,0,code);
         }),
@@ -181,7 +181,7 @@
         cell(1099,419,1246,565,"Ruang Rapat A5.50",2,"Ruang Rapat|A5.50"),
         ...row([1246,1334,1423],419,565,["A5.51","A5.52"]),
         ...east(1010,716,1158,1423,1517,419,1423,565),
-        cell(1188,625,1423,716,"Studio Lt. 5",0,"Studio")
+        cell(1188,625,1423,716,"Stulo Lt. 5",0,"Stulo")
       ]
     },
     "6": {
@@ -404,10 +404,10 @@
     render: render,
     floorNames: {
       D: "Administrasi, kantin & fasilitas umum",
-      "1": "Studio, ruang kegiatan & layanan",
+      "1": "Stulo, ruang kegiatan & layanan",
       "2": "Auditorium & ruang perkuliahan",
       "3": "Ruang perkuliahan & rapat",
-      "5": "Studio & ruang perkuliahan",
+      "5": "Stulo & ruang perkuliahan",
       "6": "Ruang perkuliahan & rapat",
       "7": "Study room & auditorium"
     }

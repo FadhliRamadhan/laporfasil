@@ -391,6 +391,19 @@ def dashboard(request):
 
     mendesak_n = sum(1 for l in [services.dengan_skor(x) for x in aktif_qs] if l.skor >= 80)
     rata = services.rata_rata_hari(selesai_qs)
+    map_reports = [
+        {
+            "floor": l.floor,
+            "x": float(l.map_x),
+            "y": float(l.map_y),
+            "judul": l.judul,
+            "lokasi": str(l.lokasi),
+            "status": l.get_status_display(),
+            "url": reverse("detail", args=[l.pk]),
+        }
+        for l in laporan_list
+        if l.map_x is not None and l.map_y is not None
+    ]
 
     galeri_selesai = Laporan.objects.filter(status="selesai", foto_perbaikan__isnull=False).exclude(foto_perbaikan="").select_related("lokasi", "petugas")[:6]
     if not galeri_selesai.exists():
@@ -417,6 +430,8 @@ def dashboard(request):
         "kategori_filter": kategori_filter,
         "urgensi_filter": urgensi_filter,
         "q": q,
+        "map_reports": map_reports,
+        "floor_choices": Laporan.FLOOR_CHOICES,
         "galeri_selesai": galeri_selesai,
         "pengumuman_list": Pengumuman.objects.all()[:5],
         "pengumuman_form": PengumumanForm(),

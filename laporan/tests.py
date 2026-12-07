@@ -96,6 +96,18 @@ class LaporanTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "AC Ruang 2101 Bocor")
 
+    def test_dashboard_staf_menampilkan_denah_laporan(self):
+        self.buat(judul="AC lantai dua", floor="2", map_x="40", map_y="60")
+        self.buat(judul="Lampu tanpa pin")
+        self.client.login(username="staf", password="x12345678")
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, 'id="staff-issues-map"')
+        self.assertContains(response, "floor-plans.js")
+        self.assertEqual(
+            [(report["judul"], report["floor"]) for report in response.context["map_reports"]],
+            [("AC lantai dua", "2")],
+        )
+
     def test_upload_perbaikan_view(self):
         laporan = self.buat()
         # Mahasiswa dilarang (redirect ke login)
