@@ -4,11 +4,29 @@ from django.utils.text import slugify
 
 from .models import Komentar, Laporan, Lokasi, Pengumuman
 
+MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _validasi_ukuran_foto(file_obj):
+    if file_obj and getattr(file_obj, "size", 0) > MAX_UPLOAD_SIZE_BYTES:
+        raise forms.ValidationError("Ukuran foto maksimal 5 MB. Silakan kompres atau pilih foto lain.")
+    return file_obj
+
 
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = get_user_model()
         fields = ["first_name", "last_name", "email"]
+        labels = {
+            "first_name": "Nama Depan",
+            "last_name": "Nama Belakang",
+            "email": "Alamat Email",
+        }
+        widgets = {
+            "first_name": forms.TextInput(attrs={"placeholder": "Masukkan nama depan"}),
+            "last_name": forms.TextInput(attrs={"placeholder": "Masukkan nama belakang"}),
+            "email": forms.EmailInput(attrs={"placeholder": "nama@kampus.ac.id"}),
+        }
 
 
 class LaporanForm(forms.ModelForm):
@@ -183,6 +201,9 @@ class LaporanForm(forms.ModelForm):
     def clean_floor(self):
         return self.cleaned_data.get("floor") or "D"
 
+    def clean_foto(self):
+        return _validasi_ukuran_foto(self.cleaned_data.get("foto"))
+
     def clean(self):
         cleaned_data = super().clean()
         map_x = cleaned_data.get("map_x")
@@ -221,6 +242,9 @@ class PerbaikanForm(forms.ModelForm):
             "catatan_perbaikan": "Catatan / Tindakan Petugas",
             "target_selesai": "Target Selesai",
         }
+
+    def clean_foto_perbaikan(self):
+        return _validasi_ukuran_foto(self.cleaned_data.get("foto_perbaikan"))
 
 
 class RatingPerbaikanForm(forms.ModelForm):

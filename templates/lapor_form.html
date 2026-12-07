@@ -26,11 +26,72 @@
 }
 .lapor-form-card {
   padding: 28px;
-  background: radial-gradient(ellipse 85% 60% at 80% 110%, rgba(45, 212, 191, 0.16), rgba(163, 230, 53, 0.08) 50%, transparent 78%), var(--card-bg);
+  background: radial-gradient(ellipse 85% 60% at 80% 110%, rgba(45, 212, 191, 0.14), rgba(163, 230, 53, 0.07) 50%, transparent 78%), var(--card-bg);
   border: 1px solid var(--ln);
 }
 [data-theme="light"] .lapor-form-card {
-  background: radial-gradient(ellipse 85% 60% at 80% 110%, rgba(45, 212, 191, 0.1), rgba(163, 230, 53, 0.08) 50%, transparent 78%), #FFFFFF;
+  background: radial-gradient(ellipse 85% 60% at 80% 110%, rgba(45, 212, 191, 0.09), rgba(163, 230, 53, 0.07) 50%, transparent 78%), #FFFFFF;
+}
+.lapor-section {
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--ln);
+}
+.lapor-section:last-of-type {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+.lapor-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.lapor-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(190, 242, 100, 0.15);
+  border: 1px solid rgba(190, 242, 100, 0.35);
+  color: #BEF264;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+[data-theme="light"] .lapor-step-num {
+  background: #EAF0EC;
+  border-color: rgba(13, 148, 136, 0.3);
+  color: #0F766E;
+}
+.lapor-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .lapor-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .lapor-form-card {
+    padding: 20px;
+  }
+}
+.lapor-field {
+  margin-bottom: 16px;
+}
+.lapor-field:last-child {
+  margin-bottom: 0;
+}
+.lapor-field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
 }
 .lapor-form-card input[type="text"],
 .lapor-form-card select,
@@ -54,15 +115,53 @@
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
 }
 .lapor-form-card input[type="file"] {
-  padding: 10px 12px;
-  border: 1px dashed rgba(45, 212, 191, 0.4);
+  padding: 12px 14px;
+  border: 1px dashed rgba(45, 212, 191, 0.45);
   background: rgba(45, 212, 191, 0.05);
   border-radius: 12px;
   color: var(--mu);
 }
+.lapor-map-box {
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  overflow: auto;
+  background: #121715;
+}
+[data-theme="light"] .lapor-map-box {
+  background: #FAFBF7;
+}
+.lapor-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.96) contrast(1.04);
+  cursor: crosshair;
+}
+[data-theme="light"] .lapor-map-svg {
+  filter: none;
+}
+.lapor-anon-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.lapor-field-error {
+  color: #FCA5A5;
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+[data-theme="light"] .lapor-field-error {
+  color: #B91C1C;
+}
 </style>
 
-<div style="max-width: 640px; margin: auto;">
+<div style="max-width: 780px; margin: auto;">
   <div class="lapor-badge-top">
     <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor;"></span>
     Formulir Aspirasi &amp; Pelaporan
@@ -77,7 +176,7 @@
     <ul style="margin: 0 0 12px; padding-left: 20px;">
       {% for d in duplikat %}
       <li>
-        <a href="{% url 'detail' d.pk %}" style="font-weight:600;">{{ d.judul }}</a> 
+        <a href="{% url 'detail' d.pk %}" style="font-weight:600;">{{ d.judul }}</a>
         <span class="pill s-{{ d.status }}" style="font-size:11px; margin-left:6px;">{{ d.get_status_display }}</span>
       </li>
       {% endfor %}
@@ -86,7 +185,7 @@
       {% csrf_token %}
       {% for field in form %}
         {% if field.name == 'foto' %}
-        <!-- file input can't be easily forwarded via hidden input -->
+        <!-- file input tidak diteruskan otomatis -->
         {% else %}
         <input type="hidden" name="{{ field.name }}" value="{{ field.value|default:'' }}">
         {% endif %}
@@ -98,24 +197,124 @@
   </div>
   {% endif %}
 
+  {% if form.non_field_errors %}
+  <div class="warn" style="border-color:rgba(239,68,68,0.4); color:#FCA5A5; background:rgba(239,68,68,0.14);">
+    {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
   <form method="post" enctype="multipart/form-data" class="card lapor-form-card">
     {% csrf_token %}
-    
-    {{ form.as_p }}
+    {{ form.map_x }}
+    {{ form.map_y }}
 
-    <div style="margin:20px 0;">
-      <label for="report-location-map" style="display:block; font-weight:700; margin-bottom:6px;">Tandai lokasi isu pada denah <span class="mu" style="font-weight:400;">(opsional)</span></label>
-      <p class="mu" style="margin:0 0 10px;">Pilih lantai, lalu klik denah untuk memasang pin. Laporan tanpa pin tetap bisa dikirim.</p>
-      <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:6px;">
-        <button type="button" class="btn sm alt" data-pin-zoom="-1" aria-label="Perkecil denah">−</button>
-        <button type="button" class="btn sm alt" data-pin-zoom="1" aria-label="Perbesar denah">+</button>
+    <!-- BAGIAN 1: INFORMASI MASALAH -->
+    <div class="lapor-section">
+      <div class="lapor-section-head">
+        <span class="lapor-step-num">1</span>
+        <div>
+          <h2 style="margin:0; font-size:16px;">Informasi Masalah</h2>
+          <p class="mu" style="margin:0; font-size:12px;">Tuliskan ringkasan kendala, kategori, dan tingkat urgensi.</p>
+        </div>
       </div>
-      <div style="border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#fafbf7;">
-        <svg id="report-location-map" role="img" aria-label="Pilih lokasi laporan pada denah" style="display:block; width:100%; min-width:690px; height:auto;"></svg>
+
+      <div class="lapor-field">
+        <label for="{{ form.judul.id_for_label }}">{{ form.judul.label }}</label>
+        {{ form.judul }}
+        {% if form.judul.errors %}<div class="lapor-field-error">{{ form.judul.errors|striptags }}</div>{% endif %}
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
-        <small id="report-location-coordinates" class="mu">Belum ada pin lokasi.</small>
-        <button id="clear-report-location" type="button" class="btn sm alt">Hapus Pin</button>
+
+      <div class="lapor-grid-2 lapor-field">
+        <div>
+          <label for="{{ form.kategori.id_for_label }}">{{ form.kategori.label }}</label>
+          {{ form.kategori }}
+          {% if form.kategori.help_text %}<small class="helptext">{{ form.kategori.help_text }}</small>{% endif %}
+          {% if form.kategori.errors %}<div class="lapor-field-error">{{ form.kategori.errors|striptags }}</div>{% endif %}
+        </div>
+        <div>
+          <label for="{{ form.urgensi.id_for_label }}">{{ form.urgensi.label }}</label>
+          {{ form.urgensi }}
+          {% if form.urgensi.errors %}<div class="lapor-field-error">{{ form.urgensi.errors|striptags }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="lapor-field">
+        <label for="{{ form.deskripsi.id_for_label }}">{{ form.deskripsi.label }}</label>
+        {{ form.deskripsi }}
+        {% if form.deskripsi.errors %}<div class="lapor-field-error">{{ form.deskripsi.errors|striptags }}</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- BAGIAN 2: LOKASI & DENAH LANTAI -->
+    <div class="lapor-section">
+      <div class="lapor-section-head">
+        <span class="lapor-step-num">2</span>
+        <div>
+          <h2 style="margin:0; font-size:16px;">Lokasi &amp; Denah Lantai</h2>
+          <p class="mu" style="margin:0; font-size:12px;">Sebutkan ruangan/area serta tandai titik lokasi pada denah (opsional).</p>
+        </div>
+      </div>
+
+      <div class="lapor-grid-2 lapor-field">
+        <div>
+          <label for="{{ form.lokasi.id_for_label }}">{{ form.lokasi.label }}</label>
+          {{ form.lokasi }}
+          {% if form.lokasi.help_text %}<small class="helptext">{{ form.lokasi.help_text }}</small>{% endif %}
+          {% if form.lokasi.errors %}<div class="lapor-field-error">{{ form.lokasi.errors|striptags }}</div>{% endif %}
+        </div>
+        <div>
+          <label for="{{ form.floor.id_for_label }}">{{ form.floor.label }}</label>
+          {{ form.floor }}
+          {% if form.floor.errors %}<div class="lapor-field-error">{{ form.floor.errors|striptags }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="lapor-field">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <label for="report-location-map" style="margin:0;">Tandai lokasi isu pada denah <span class="mu" style="font-weight:400;">(opsional)</span></label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn sm alt" data-pin-zoom="-1" aria-label="Perkecil denah">&minus;</button>
+            <button type="button" class="btn sm alt" data-pin-zoom="1" aria-label="Perbesar denah">+</button>
+          </div>
+        </div>
+        <div class="lapor-map-box">
+          <svg id="report-location-map" class="lapor-map-svg" role="img" aria-label="Pilih lokasi laporan pada denah"></svg>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <small id="report-location-coordinates" class="mu">Belum ada pin lokasi.</small>
+          <button id="clear-report-location" type="button" class="btn sm alt">Hapus Pin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAGIAN 3: BUKTI FOTO & PRIVASI -->
+    <div class="lapor-section">
+      <div class="lapor-section-head">
+        <span class="lapor-step-num">3</span>
+        <div>
+          <h2 style="margin:0; font-size:16px;">Bukti Foto &amp; Privasi</h2>
+          <p class="mu" style="margin:0; font-size:12px;">Lampirkan foto kondisi lapangan (maks. 5 MB) agar petugas lebih cepat menindaklanjuti.</p>
+        </div>
+      </div>
+
+      <div class="lapor-field">
+        <label for="{{ form.foto.id_for_label }}">{{ form.foto.label }}</label>
+        {{ form.foto }}
+        <small class="helptext">Format gambar (JPG, PNG, WEBP), ukuran maksimal 5 MB.</small>
+        <div id="foto-preview-wrap" style="display:none; margin-top:10px;">
+          <img id="foto-preview-img" src="" alt="Pratinjau foto kerusakan" style="max-height:200px; border-radius:12px; border:1px solid var(--ln); object-fit:cover;">
+        </div>
+        {% if form.foto.errors %}<div class="lapor-field-error">{{ form.foto.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="lapor-field">
+        <label class="lapor-anon-box" for="{{ form.is_anonim.id_for_label }}">
+          {{ form.is_anonim }}
+          <div>
+            <strong style="display:block; font-size:13.5px; color:var(--ink);">{{ form.is_anonim.label }}</strong>
+            {% if form.is_anonim.help_text %}<small class="mu">{{ form.is_anonim.help_text }}</small>{% endif %}
+          </div>
+        </label>
       </div>
     </div>
 
@@ -143,6 +342,31 @@
 <script src="{% static 'laporan/maps/floor-plans.js' %}"></script>
 <script>
   (function () {
+    const fotoInput = document.getElementById("id_foto");
+    const previewWrap = document.getElementById("foto-preview-wrap");
+    const previewImg = document.getElementById("foto-preview-img");
+    if (fotoInput && previewWrap && previewImg) {
+      fotoInput.addEventListener("change", function () {
+        const file = fotoInput.files && fotoInput.files[0];
+        if (!file) {
+          previewWrap.style.display = "none";
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Ukuran foto melebihi batas maksimal 5 MB. Silakan pilih foto lain.");
+          fotoInput.value = "";
+          previewWrap.style.display = "none";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          previewImg.src = e.target.result;
+          previewWrap.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const svg = document.getElementById("report-location-map");
     if (!svg || !window.LaporFasilFloorPlans) return;
     const floorSelect = document.getElementById("id_floor");
@@ -188,7 +412,7 @@
     });
     document.querySelectorAll("[data-pin-zoom]").forEach(function (button) {
       button.addEventListener("click", function () {
-        zoom = Math.max(.75, Math.min(2, zoom + Number(button.dataset.pinZoom) * .25));
+        zoom = Math.max(0.75, Math.min(2, zoom + Number(button.dataset.pinZoom) * 0.25));
         svg.style.width = (zoom * 100) + "%";
       });
     });

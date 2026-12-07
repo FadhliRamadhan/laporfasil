@@ -239,8 +239,8 @@
     </div>
 
     <div class="auth-box" style="text-align:left;">
-      <h1 class="auth-heading">Sign in to your account</h1>
-      <p class="auth-subheading">Masuk untuk menyampaikan aspirasi & memantau fasilitas kampus</p>
+      <h1 class="auth-heading">Masuk ke Akun Anda</h1>
+      <p class="auth-subheading">Masuk untuk menyampaikan aspirasi &amp; memantau fasilitas kampus</p>
 
       {% if form.errors %}
       <div class="auth-error">
@@ -261,15 +261,15 @@
         </div>
 
         <div class="auth-field">
-          <label for="id_password" class="auth-label">Password</label>
+          <label for="id_password" class="auth-label">Kata Sandi</label>
           <input type="password" name="password" id="id_password" class="auth-input" placeholder="••••••••" required>
         </div>
 
-        <button type="submit" class="btn-auth-primary">Log in</button>
-        <a href="{% url 'daftar' %}" class="btn-auth-secondary">Create account</a>
+        <button type="submit" class="btn-auth-primary">Masuk</button>
+        <a href="{% url 'daftar' %}" class="btn-auth-secondary">Buat Akun Baru</a>
       </form>
 
-      <a href="{% url 'beranda' %}" class="auth-skip">Skip for now</a>
+      <a href="{% url 'beranda' %}" class="auth-skip">Lanjut sebagai tamu</a>
     </div>
 
   </div>

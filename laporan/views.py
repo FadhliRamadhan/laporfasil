@@ -8,6 +8,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -100,22 +101,28 @@ def _ambil_laporan_data(request, mode="semua"):
     ).distinct().count()
 
     supported_ids = set(request.user.dukungan.values_list("id", flat=True)) if request.user.is_authenticated else set()
+    map_reports = [
+        {
+            "floor": l.floor,
+            "x": float(l.map_x),
+            "y": float(l.map_y),
+            "judul": l.judul,
+            "lokasi": str(l.lokasi),
+            "status": l.get_status_display(),
+            "url": reverse("detail", args=[l.pk]),
+        }
+        for l in laporan_list
+        if l.map_x is not None and l.map_y is not None
+    ]
+    total_hasil = len(laporan_list)
+    paginator = Paginator(laporan_list, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     return {
-        "laporan_list": laporan_list,
-        "map_reports": [
-            {
-                "floor": l.floor,
-                "x": float(l.map_x),
-                "y": float(l.map_y),
-                "judul": l.judul,
-                "lokasi": str(l.lokasi),
-                "status": l.get_status_display(),
-                "url": reverse("detail", args=[l.pk]),
-            }
-            for l in laporan_list
-            if l.map_x is not None and l.map_y is not None
-        ],
+        "laporan_list": page_obj.object_list,
+        "page_obj": page_obj,
+        "total_hasil": total_hasil,
+        "map_reports": map_reports,
         "floor_choices": Laporan.FLOOR_CHOICES,
         "tab": tab,
         "mode": mode,
@@ -362,6 +369,9 @@ def dashboard(request):
     laporan_list = [services.dengan_skor(l) for l in qs]
     # Urutkan: laporan yang belum selesai berdasarkan skor prioritas tertinggi, kemudian yang sudah selesai
     laporan_list.sort(key=lambda l: (1 if l.status == "selesai" else 0, -l.skor))
+    total_hasil = len(laporan_list)
+    paginator = Paginator(laporan_list, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
     semua_db = Laporan.objects.all()
     aktif_qs = semua_db.exclude(status="selesai")
@@ -387,7 +397,9 @@ def dashboard(request):
         galeri_selesai = Laporan.objects.filter(status="selesai").select_related("lokasi", "petugas")[:6]
 
     return render(request, "dashboard.html", {
-        "laporan_list": laporan_list,
+        "laporan_list": page_obj.object_list,
+        "page_obj": page_obj,
+        "total_hasil": total_hasil,
         "total_n": semua_db.count(),
         "aktif_n": aktif_n,
         "selesai_n": selesai_n,

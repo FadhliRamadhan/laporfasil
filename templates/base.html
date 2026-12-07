@@ -221,7 +221,7 @@ nav {
   pointer-events: auto;
   max-width: 1140px;
   margin: 0 auto;
-  padding: 8px 14px 8px 18px;
+  padding: 7px 12px 7px 16px;
   background: var(--nav-bg);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -230,7 +230,7 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   box-shadow: var(--shadow-md);
   transition: all 0.25s ease;
 }
@@ -303,12 +303,13 @@ nav {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--nav-link);
-  padding: 7px 14px;
+  padding: 7px 12px;
   border-radius: 9999px;
   text-decoration: none;
+  white-space: nowrap;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .nav-pill-link:hover {
@@ -334,7 +335,7 @@ nav {
 .nav-right-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -378,13 +379,14 @@ nav {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #0B110E !important;
   background: linear-gradient(135deg, #5EEAD4 0%, #BEF264 100%) !important;
   border: none !important;
-  padding: 8px 18px;
+  padding: 7px 14px;
   border-radius: 9999px;
+  white-space: nowrap;
   box-shadow: 0 2px 14px rgba(94, 234, 212, 0.28);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   text-decoration: none;
@@ -431,8 +433,8 @@ nav {
 }
 
 .theme-toggle-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -443,12 +445,117 @@ nav {
   cursor: pointer;
   transition: all 0.2s ease;
   padding: 0;
+  flex-shrink: 0;
 }
 .theme-toggle-btn:hover {
   background: var(--primary-light);
   color: var(--primary-hover);
   border-color: var(--primary-border);
   transform: translateY(-1px) scale(1.05);
+}
+
+/* NOTIFICATION POPOVER */
+.notif-wrapper {
+  position: relative;
+}
+.notif-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  pointer-events: none;
+}
+.notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background: var(--surface);
+  border: 1px solid var(--ln-dark);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  padding: 12px;
+  display: none;
+  z-index: 1200;
+}
+.notif-dropdown.open {
+  display: block;
+}
+.notif-item {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+.notif-item:hover {
+  background: var(--surface-subtle);
+  border-color: var(--ln);
+}
+
+/* PAGINATION BAR */
+.pagination-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 18px;
+  background: var(--card-bg);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+}
+.pagination-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--ln);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.page-link:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+.page-link.active {
+  background: #BEF264;
+  border-color: #BEF264;
+  color: #0B110E !important;
+  font-weight: 700;
+}
+.btn.is-loading, button.is-loading {
+  opacity: 0.72;
+  cursor: wait;
+  pointer-events: none;
 }
 
 /* BUTTONS */
@@ -856,7 +963,7 @@ footer strong {
 .mobile-bottom-nav {
   display: none;
 }
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   header {
     top: 0;
     padding: 0;
@@ -1049,6 +1156,43 @@ footer strong {
         </a>
       {% endif %}
 
+      {% if user.is_authenticated %}
+      <div class="notif-wrapper">
+        <button id="notif-toggle" class="theme-toggle-btn" type="button" title="Notifikasi Status" aria-label="Notifikasi Status" aria-expanded="false" aria-controls="notif-dropdown">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          {% if notif_count > 0 %}<span class="notif-badge">{{ notif_count }}</span>{% endif %}
+        </button>
+        <div id="notif-dropdown" class="notif-dropdown" role="region" aria-label="Daftar Notifikasi">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 8px 10px; border-bottom:1px solid var(--ln); margin-bottom:6px;">
+            <strong style="font-size:13px; color:var(--ink);">{% if user.is_staff %}Perlu Penanganan{% else %}Pembaruan Laporan Anda{% endif %}</strong>
+            <span class="mu" style="font-size:11px;">{{ notif_count }} item</span>
+          </div>
+          {% if notif_items %}
+          <div style="display:flex; flex-direction:column; gap:4px; max-height:280px; overflow:auto;">
+            {% for n in notif_items %}
+            <a href="{% url 'detail' n.pk %}" class="notif-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:2px;">
+                <strong style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ n.judul }}</strong>
+                <span class="pill s-{{ n.status }}" style="font-size:10px; padding:2px 7px;">{{ n.status_label }}</span>
+              </div>
+              <div class="mu" style="font-size:12px; line-height:1.35;">{{ n.pesan|truncatechars:70 }}</div>
+              <div class="mu" style="font-size:11px; margin-top:3px; opacity:0.8;">{{ n.waktu|date:"d M Y, H:i" }}</div>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="mu" style="font-size:13px; text-align:center; padding:18px 8px; margin:0;">Belum ada pembaruan baru.</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <button id="sound-toggle" class="theme-toggle-btn" type="button" title="Efek Suara Tombol" aria-label="Matikan atau nyalakan efek suara">
+        <span id="sound-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </span>
+      </button>
+
       <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Ganti Tema" aria-label="Ganti Tema">
         <span id="theme-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -1171,14 +1315,54 @@ footer strong {
   })();
 
   (function() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
+    const notifBtn = document.getElementById('notif-toggle');
+    const notifDropdown = document.getElementById('notif-dropdown');
+    if (notifBtn && notifDropdown) {
+      notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = notifDropdown.classList.toggle('open');
+        notifBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!notifDropdown.contains(e.target) && e.target !== notifBtn) {
+          notifDropdown.classList.remove('open');
+          notifBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  })();
 
+  (function() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const soundBtn = document.getElementById('sound-toggle');
+    const soundIcon = document.getElementById('sound-icon');
+    const soundOnSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    const soundOffSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+    let soundEnabled = localStorage.getItem('soundEnabled') !== 'off';
+    function renderSoundBtn() {
+      if (!soundBtn || !soundIcon) return;
+      soundIcon.innerHTML = soundEnabled ? soundOnSvg : soundOffSvg;
+      soundBtn.title = soundEnabled ? 'Efek Suara: Aktif (Klik untuk bisukan)' : 'Efek Suara: Bisu (Klik untuk aktifkan)';
+      soundBtn.style.opacity = soundEnabled ? '1' : '0.6';
+    }
+    renderSoundBtn();
+
+    if (soundBtn) {
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem('soundEnabled', soundEnabled ? 'on' : 'off');
+        renderSoundBtn();
+      });
+    }
+
+    if (!AudioContext) return;
     let audioContext;
 
     document.addEventListener('click', (event) => {
+      if (!soundEnabled) return;
       const button = event.target.closest('button, input[type="button"], input[type="submit"], input[type="reset"]');
-      if (!button || button.disabled) return;
+      if (!button || button.disabled || button.id === 'sound-toggle') return;
 
       audioContext = audioContext || new AudioContext();
       if (audioContext.state === 'suspended') {
@@ -1203,6 +1387,21 @@ footer strong {
         oscillator.start(start);
         oscillator.stop(start + 0.12);
       });
+    });
+  })();
+
+  (function() {
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!form || form.method.toLowerCase() !== 'post' || form.dataset.noLoading) return;
+      const submitter = event.submitter || form.querySelector('button[type="submit"], button:not([type])');
+      if (submitter && !submitter.classList.contains('link')) {
+        submitter.classList.add('is-loading');
+        if (submitter.textContent.trim().length > 2) {
+          submitter.dataset.origText = submitter.textContent;
+          submitter.textContent = 'Memproses...';
+        }
+      }
     });
   })();
 </script>

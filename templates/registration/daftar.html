@@ -246,8 +246,8 @@
     </div>
 
     <div class="auth-box" style="text-align:left;">
-      <h1 class="auth-heading">Create your account</h1>
-      <p class="auth-subheading">Daftar untuk menyampaikan aspirasi & memantau fasilitas kampus</p>
+      <h1 class="auth-heading">Buat Akun Baru</h1>
+      <p class="auth-subheading">Daftar untuk menyampaikan aspirasi &amp; memantau fasilitas kampus</p>
 
       {% if form.errors %}
       <div class="auth-error">
@@ -268,20 +268,20 @@
         </div>
 
         <div class="auth-field">
-          <label for="id_password1" class="auth-label">Password</label>
+          <label for="id_password1" class="auth-label">Kata Sandi</label>
           <input type="password" name="password1" id="id_password1" class="auth-input" placeholder="Minimal 8 karakter" required autocomplete="new-password">
         </div>
 
         <div class="auth-field">
-          <label for="id_password2" class="auth-label">Konfirmasi Password</label>
-          <input type="password" name="password2" id="id_password2" class="auth-input" placeholder="Ulangi password di atas" required autocomplete="new-password">
+          <label for="id_password2" class="auth-label">Konfirmasi Kata Sandi</label>
+          <input type="password" name="password2" id="id_password2" class="auth-input" placeholder="Ulangi kata sandi di atas" required autocomplete="new-password">
         </div>
 
-        <button type="submit" class="btn-auth-primary">Create account</button>
-        <a href="{% url 'login' %}" class="btn-auth-secondary">Log in</a>
+        <button type="submit" class="btn-auth-primary">Daftar Sekarang</button>
+        <a href="{% url 'login' %}" class="btn-auth-secondary">Sudah punya akun? Masuk</a>
       </form>
 
-      <a href="{% url 'beranda' %}" class="auth-skip">Skip for now</a>
+      <a href="{% url 'beranda' %}" class="auth-skip">Lanjut sebagai tamu</a>
     </div>
 
   </div>

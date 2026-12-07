@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from . import services
-from .models import Laporan, Lokasi
+from .models import Laporan, Lokasi, RiwayatStatus
 
 
 class LaporanTests(TestCase):
@@ -390,3 +390,52 @@ class LaporanTests(TestCase):
         output = out.getvalue()
         self.assertIn("RINGKASAN DATA LAPORFASIL KAMPUS", output)
         self.assertIn("Total Laporan Masuk", output)
+
+    def test_validasi_ukuran_foto_maksimal(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from laporan.forms import LaporanForm
+
+        big_file = SimpleUploadedFile("besar.jpg", b"x" * (5 * 1024 * 1024 + 10), content_type="image/jpeg")
+        form = LaporanForm(
+            data={
+                "lokasi": "Ruang 2101",
+                "kategori": "AC",
+                "judul": "AC mati total",
+                "deskripsi": "Tidak menyala sejak pagi",
+                "urgensi": 2,
+                "floor": "D",
+            },
+            files={"foto": big_file},
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("foto", form.errors)
+
+    def test_pagination_daftar_laporan(self):
+        for i in range(12):
+            Laporan.objects.create(
+                lokasi=self.lokasi,
+                kategori="sarana",
+                judul=f"Laporan uji pagination #{i + 1}",
+                pelapor=self.mhs,
+            )
+        resp1 = self.client.get(reverse("daftar_laporan"))
+        self.assertEqual(resp1.status_code, 200)
+        self.assertEqual(len(resp1.context["laporan_list"]), 10)
+        self.assertEqual(resp1.context["page_obj"].paginator.num_pages, 2)
+
+        resp2 = self.client.get(reverse("daftar_laporan"), {"page": 2})
+        self.assertEqual(resp2.status_code, 200)
+        self.assertEqual(len(resp2.context["laporan_list"]), 2)
+
+    def test_notifikasi_status_pengguna(self):
+        laporan = Laporan.objects.create(
+            lokasi=self.lokasi, kategori="listrik", judul="Lampu berkedip", pelapor=self.mhs
+        )
+        RiwayatStatus.objects.create(
+            laporan=laporan, status="dikerjakan", catatan="Teknisi sedang menuju lokasi"
+        )
+        self.client.force_login(self.mhs)
+        resp = self.client.get(reverse("beranda"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["notif_count"], 1)
+        self.assertEqual(resp.context["notif_items"][0]["judul"], "Lampu berkedip")

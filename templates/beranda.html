@@ -720,11 +720,11 @@
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
   <div>
     <h2 style="margin:0; font-size:20px;">
-      {% if mode == 'saya' or tab == 'saya' %}Laporan Saya ({{ laporan_list|length }})
-      {% elif mode == 'didukung' or tab == 'didukung' %}Laporan yang Saya Dukung ({{ laporan_list|length }})
-      {% elif mode == 'mendesak' or tab == 'mendesak' %}Laporan Prioritas Mendesak ({{ laporan_list|length }})
-      {% elif mode == 'selesai' or tab == 'selesai' %}Laporan Selesai Diperbaiki ({{ laporan_list|length }})
-      {% else %}Daftar Aspirasi & Laporan Kampus ({{ laporan_list|length }}){% endif %}
+      {% if mode == 'saya' or tab == 'saya' %}Laporan Saya ({{ total_hasil|default:laporan_list|length }})
+      {% elif mode == 'didukung' or tab == 'didukung' %}Laporan yang Saya Dukung ({{ total_hasil|default:laporan_list|length }})
+      {% elif mode == 'mendesak' or tab == 'mendesak' %}Laporan Prioritas Mendesak ({{ total_hasil|default:laporan_list|length }})
+      {% elif mode == 'selesai' or tab == 'selesai' %}Laporan Selesai Diperbaiki ({{ total_hasil|default:laporan_list|length }})
+      {% else %}Daftar Aspirasi & Laporan Kampus ({{ total_hasil|default:laporan_list|length }}){% endif %}
     </h2>
     <p class="mu" style="margin:2px 0 0;">Dukungan warga kampus menaikkan skor prioritas penanganan oleh tim fasilitas.</p>
   </div>
@@ -734,23 +734,26 @@
   <style>
     .floor-plan-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:14px 0; }
     .floor-plan-tabs { display:flex; gap:6px; flex-wrap:wrap; }
-    .floor-plan-tabs button, .floor-plan-zoom button { border:1px solid var(--ln); background:var(--card-bg); color:var(--tx); border-radius:8px; padding:7px 11px; cursor:pointer; }
-    .floor-plan-tabs button[aria-selected="true"] { border-color:#0D9488; background:rgba(13,148,136,.13); font-weight:700; }
-    .floor-plan-controls { display:flex; align-items:center; gap:8px; }
+    .floor-plan-tabs button, .floor-plan-zoom button { border:1px solid var(--ln); background:var(--surface-subtle); color:var(--ink); border-radius:8px; padding:7px 11px; cursor:pointer; min-height:34px; box-shadow:none; font-size:12.5px; }
+    .floor-plan-tabs button:hover, .floor-plan-zoom button:hover { border-color:var(--primary-border); background:var(--surface-hover); color:var(--ink); }
+    .floor-plan-tabs button[aria-selected="true"] { border-color:#BEF264; background:#BEF264; color:#0B110E; font-weight:700; }
+    .floor-plan-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .floor-plan-controls input { max-width:220px; background:var(--input-bg); border:1px solid var(--input-border); color:var(--input-text); border-radius:8px; padding:8px 10px; }
-    .floor-plan-grid { display:grid; grid-template-columns:minmax(0, 1fr) 230px; gap:14px; align-items:start; }
-    .floor-plan-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#fafbf7; }
-    .floor-plan-svg { display:block; width:100%; min-width:690px; height:auto; transition:width .15s ease; }
+    .floor-plan-grid { display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:14px; align-items:start; }
+    .floor-plan-scroll { border:1px solid var(--ln); border-radius:12px; overflow:auto; background:#121715; }
+    [data-theme="light"] .floor-plan-scroll { background:#FAFBF7; }
+    .floor-plan-svg { display:block; width:100%; height:auto; transition:width .15s ease; filter:invert(0.9) hue-rotate(180deg) brightness(0.96) contrast(1.04); }
+    [data-theme="light"] .floor-plan-svg { filter:none; }
     .floor-room { cursor:pointer; }
     .floor-room:focus { outline:none; }
     .floor-room:focus rect, .floor-room:focus path { stroke:#0D9488; stroke-width:4; }
     .floor-room.search-dim { opacity:.22; }
     .floor-room.search-match rect, .floor-room.search-match path { stroke:#0D9488; stroke-width:3; }
-    .floor-plan-side { border:1px solid var(--ln); border-radius:12px; padding:12px; max-height:430px; overflow:auto; }
+    .floor-plan-side { border:1px solid var(--ln); border-radius:12px; padding:12px; max-height:430px; overflow:auto; background:var(--surface-subtle); }
     .floor-plan-side h3 { margin:0 0 8px; font-size:15px; }
     .floor-room-list { display:flex; flex-direction:column; gap:4px; }
-    .floor-room-list button { text-align:left; border:0; border-radius:6px; padding:6px 8px; background:transparent; color:var(--tx); cursor:pointer; }
-    .floor-room-list button:hover, .floor-room-list button:focus { background:rgba(13,148,136,.13); }
+    .floor-room-list button { text-align:left; border:0; border-radius:8px; padding:7px 10px; background:transparent; color:var(--ink); cursor:pointer; min-height:0; box-shadow:none; font-weight:500; font-size:13px; justify-content:flex-start; }
+    .floor-room-list button:hover, .floor-room-list button:focus { background:rgba(45, 212, 191, 0.16); color:var(--ink); transform:none; box-shadow:none; }
     @media (max-width:760px) { .floor-plan-grid { grid-template-columns:1fr; } .floor-plan-side { max-height:240px; } }
   </style>
   <div>
@@ -924,6 +927,29 @@
   </div>
   {% endfor %}
 </div>
+
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="pagination-bar" aria-label="Navigasi Halaman Laporan">
+  <span class="mu" style="font-size:13px;">
+    Halaman <strong style="color:var(--ink);">{{ page_obj.number }}</strong> dari <strong style="color:var(--ink);">{{ page_obj.paginator.num_pages }}</strong> ({{ total_hasil }} laporan)
+  </span>
+  <div class="pagination-links">
+    {% if page_obj.has_previous %}
+    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if kategori %}&kategori={{ kategori }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if q %}&q={{ q }}{% endif %}#daftar-laporan">&larr; Sebelumnya</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+      <span class="page-link active">{{ num }}</span>
+      {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+      <a class="page-link" href="?page={{ num }}{% if kategori %}&kategori={{ kategori }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if q %}&q={{ q }}{% endif %}#daftar-laporan">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if kategori %}&kategori={{ kategori }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}{% if q %}&q={{ q }}{% endif %}#daftar-laporan">Berikutnya &rarr;</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
 {% endif %}
 
 <!-- LIGHTBOX MODAL UNTUK PREVIEW FOTO PENUH (GLASSMORPHISM) -->
