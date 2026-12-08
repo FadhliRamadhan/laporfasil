@@ -13,22 +13,52 @@ dan membantu staf menentukan prioritas perbaikan.
 - Role: mahasiswa, staf (`is_staff`), admin
 
 ## Menjalankan
+
+Pastikan Python sudah terpasang, lalu jalankan perintah dari folder proyek.
+
+### Windows (PowerShell)
+
 ```
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe manage.py migrate
+.venv\Scripts\python.exe manage.py seed
+.venv\Scripts\python.exe manage.py runserver
+```
+
+### macOS / Linux
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed          # data contoh + akun demo
+python manage.py seed
 python manage.py runserver
 ```
+
+Perintah `seed` membuat data contoh dan akun demo. Di Windows, `run.bat` dapat
+digunakan untuk menjalankan server setelah virtual environment `.venv` dibuat
+dan dependensi terpasang seperti langkah di atas. `run.bat` tidak membuat
+virtual environment atau memasang dependensi secara otomatis.
+
 Akun demo:
 - **Admin**: `admin` / `admin12345` (Akses penuh & Django admin di `/admin/`)
 - **Staf**: `staf` / `staf12345` (Dashboard staf, ubah status, cetak QR, upload perbaikan)
 - **Mahasiswa/Umum**: `rani` / `rani12345` (Buat laporan, dukung laporan)
 
-Cara cepat menjalankan di Windows:
-Cukup klik ganda file `run.bat`.
-
 ## Tes
+
+Jalankan tes menggunakan Python dari virtual environment yang sudah disiapkan:
+
+### Windows
+
+```
+.venv\Scripts\python.exe manage.py test
+```
+
+### macOS / Linux
+
 ```
 python manage.py test
 ```
