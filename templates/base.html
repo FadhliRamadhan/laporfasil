@@ -475,47 +475,70 @@ nav {
 }
 
 .theme-toggle-btn {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
+  min-height: 0 !important;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--surface-subtle);
-  border: 1px solid var(--ln);
+  border: 1px solid var(--ln-dark);
   color: var(--primary);
   cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0 !important;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .theme-toggle-btn:hover {
   background: var(--primary-light);
   color: var(--primary-hover);
   border-color: var(--primary-border);
   transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 4px 14px rgba(190, 242, 100, 0.22);
+}
+.notif-bell-btn {
+  width: 40px;
+  height: 40px;
+  position: relative;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--ln-dark);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+[data-theme="light"] .notif-bell-btn {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.65));
+  border-color: rgba(15, 23, 19, 0.12);
+  box-shadow: 0 4px 12px rgba(15, 23, 19, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.notif-bell-btn:hover {
+  box-shadow: 0 6px 18px rgba(190, 242, 100, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 /* NOTIFICATION POPOVER */
 .notif-wrapper {
   position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 .notif-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
   border-radius: 999px;
-  background: #EF4444;
+  background: linear-gradient(135deg, #F43F5E 0%, #EF4444 100%);
   color: #FFFFFF;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--surface);
+  border: 2px solid var(--bg);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.48);
   pointer-events: none;
 }
 .notif-dropdown {
@@ -927,6 +950,14 @@ input, select, textarea {
   color: var(--input-text);
   transition: all 0.2s ease;
 }
+select {
+  padding: 0 32px 0 14px;
+  height: 42px;
+  line-height: 42px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--primary);
@@ -1227,8 +1258,8 @@ footer strong {
 
       {% if user.is_authenticated %}
       <div class="notif-wrapper">
-        <button id="notif-toggle" class="theme-toggle-btn" type="button" title="Notifikasi Status" aria-label="Notifikasi Status" aria-expanded="false" aria-controls="notif-dropdown">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <button id="notif-toggle" class="theme-toggle-btn notif-bell-btn" type="button" title="Notifikasi Status" aria-label="Notifikasi Status" aria-expanded="false" aria-controls="notif-dropdown">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           {% if notif_count > 0 %}<span class="notif-badge">{{ notif_count }}</span>{% endif %}
         </button>
         <div id="notif-dropdown" class="notif-dropdown" role="region" aria-label="Daftar Notifikasi">
