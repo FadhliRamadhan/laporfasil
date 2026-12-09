@@ -22,6 +22,7 @@ urlpatterns = [
     path("laporan/<int:pk>/perbaikan/", views.upload_perbaikan, name="upload_perbaikan"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("dashboard/ekspor-csv/", views.ekspor_csv, name="ekspor_csv"),
+    path("dashboard/ekspor-excel/", views.ekspor_excel, name="ekspor_excel"),
     path("dashboard/pengumuman/", views.kelola_pengumuman, name="kelola_pengumuman"),
     path("dashboard/pengumuman/tambah/", views.tambah_pengumuman, name="tambah_pengumuman"),
     path("dashboard/pengumuman/<int:pk>/edit/", views.edit_pengumuman, name="edit_pengumuman"),

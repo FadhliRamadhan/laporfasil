@@ -656,28 +656,83 @@ def hapus_pengumuman(request, pk):
     return redirect("kelola_pengumuman")
 
 
+def _filter_laporan_ekspor(request, default_periode="semua"):
+    """Filter laporan untuk ekspor berdasarkan periode waktu dan status."""
+    periode = (request.GET.get("periode") or default_periode).strip().lower()
+    status_filter = (request.GET.get("status") or "").strip().lower()
+    dari_str = (request.GET.get("dari") or "").strip()
+    sampai_str = (request.GET.get("sampai") or "").strip()
+
+    now = timezone.localtime(timezone.now())
+    qs = Laporan.objects.select_related("lokasi", "pelapor", "petugas").prefetch_related("pendukung").order_by("-dibuat")
+    periode_label = "Semua Waktu"
+
+    if periode == "bulan_ini":
+        awal = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        qs = qs.filter(dibuat__gte=awal)
+        periode_label = f"Bulan Ini ({now.strftime('%B %Y')})"
+    elif periode == "minggu_ini":
+        awal = (now - datetime.timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
+        qs = qs.filter(dibuat__gte=awal)
+        periode_label = "7 Hari Terakhir"
+    elif periode == "bulan_lalu":
+        awal_bulan_ini = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        akhir_bulan_lalu = awal_bulan_ini - datetime.timedelta(seconds=1)
+        awal_bulan_lalu = akhir_bulan_lalu.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        qs = qs.filter(dibuat__gte=awal_bulan_lalu, dibuat__lt=awal_bulan_ini)
+        periode_label = f"Bulan Lalu ({awal_bulan_lalu.strftime('%B %Y')})"
+    elif periode == "kustom":
+        start_d = end_d = None
+        try:
+            if dari_str:
+                start_d = datetime.date.fromisoformat(dari_str)
+        except ValueError:
+            start_d = None
+        try:
+            if sampai_str:
+                end_d = datetime.date.fromisoformat(sampai_str)
+        except ValueError:
+            end_d = None
+        if start_d:
+            qs = qs.filter(dibuat__date__gte=start_d)
+        if end_d:
+            qs = qs.filter(dibuat__date__lte=end_d)
+        if start_d or end_d:
+            periode_label = f"{start_d or '...'} s/d {end_d or '...'}"
+
+    status_label = "Semua Status"
+    if status_filter and status_filter in dict(Laporan.STATUS):
+        qs = qs.filter(status=status_filter)
+        status_label = dict(Laporan.STATUS)[status_filter]
+
+    return qs, periode, periode_label, status_label
+
+
 @staf_only
 def ekspor_csv(request):
+    qs, periode, _, _ = _filter_laporan_ekspor(request, default_periode="semua")
     response = HttpResponse(content_type="text/csv; charset=utf-8-sig")
-    waktu_str = timezone.now().strftime("%Y%m%d_%H%M")
-    response["Content-Disposition"] = f'attachment; filename="laporfasil_{waktu_str}.csv"'
+    waktu_str = timezone.localtime(timezone.now()).strftime("%Y%m%d_%H%M")
+    suffix = f"_{periode}" if periode and periode != "semua" else ""
+    response["Content-Disposition"] = f'attachment; filename="laporfasil{suffix}_{waktu_str}.csv"'
 
     writer = csv.writer(response)
     writer.writerow([
-        "ID", "Waktu Lapor", "Judul", "Kategori", "Lokasi", "Gedung",
+        "ID", "Waktu Lapor", "Judul", "Kategori", "Lokasi", "Gedung", "Lantai",
         "Urgensi", "Status", "Skor Prioritas", "Pelapor", "Anonim", "Pendukung",
-        "Target Selesai", "Selesai Pada", "Petugas", "Catatan Perbaikan", "Deskripsi"
+        "Target Selesai", "Selesai Pada", "Rating", "Petugas", "Catatan Perbaikan", "Deskripsi"
     ])
 
-    for l in Laporan.objects.select_related("lokasi", "pelapor", "petugas").order_by("-dibuat"):
+    for l in qs:
         l = services.dengan_skor(l)
         writer.writerow([
             l.pk,
-            l.dibuat.strftime("%Y-%m-%d %H:%M"),
+            timezone.localtime(l.dibuat).strftime("%Y-%m-%d %H:%M"),
             _sanitize_csv_cell(l.judul),
             _sanitize_csv_cell(l.get_kategori_display()),
             _sanitize_csv_cell(l.lokasi.nama),
             _sanitize_csv_cell(l.lokasi.gedung),
+            _sanitize_csv_cell(l.get_floor_display()),
             _sanitize_csv_cell(l.get_urgensi_display()),
             _sanitize_csv_cell(l.get_status_display()),
             l.skor,
@@ -685,11 +740,220 @@ def ekspor_csv(request):
             "Ya" if l.is_anonim else "Tidak",
             l.pendukung.count(),
             l.target_selesai.strftime("%Y-%m-%d") if l.target_selesai else "-",
-            l.selesai_pada.strftime("%Y-%m-%d %H:%M") if l.selesai_pada else "-",
+            timezone.localtime(l.selesai_pada).strftime("%Y-%m-%d %H:%M") if l.selesai_pada else "-",
+            f"{l.rating_perbaikan}/5" if l.rating_perbaikan else "-",
             _sanitize_csv_cell(l.petugas.username if l.petugas else "-"),
             _sanitize_csv_cell(l.catatan_perbaikan.replace("\n", " ") if l.catatan_perbaikan else "-"),
             _sanitize_csv_cell(l.deskripsi.replace("\n", " ")),
         ])
+    return response
+
+
+@staf_only
+def ekspor_excel(request):
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    qs, periode, periode_label, status_label = _filter_laporan_ekspor(request, default_periode="bulan_ini")
+    laporan_rows = [services.dengan_skor(l) for l in qs]
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Rekap Laporan"
+
+    now_local = timezone.localtime(timezone.now())
+    thin_side = Side(border_style="thin", color="D1D5DB")
+    cell_border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
+
+    title_fill = PatternFill(start_color="0B3B2E", end_color="0B3B2E", fill_type="solid")
+    sub_fill = PatternFill(start_color="ECFDF5", end_color="ECFDF5", fill_type="solid")
+    header_fill = PatternFill(start_color="065F46", end_color="065F46", fill_type="solid")
+    zebra_fill = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    status_fills = {
+        "dilaporkan": PatternFill(start_color="FEE2E2", end_color="FEE2E2", fill_type="solid"),
+        "diverifikasi": PatternFill(start_color="DBEAFE", end_color="DBEAFE", fill_type="solid"),
+        "dikerjakan": PatternFill(start_color="FEF3C7", end_color="FEF3C7", fill_type="solid"),
+        "selesai": PatternFill(start_color="D1FAE5", end_color="D1FAE5", fill_type="solid"),
+    }
+    status_fonts = {
+        "dilaporkan": Font(name="Calibri", size=10, bold=True, color="991B1B"),
+        "diverifikasi": Font(name="Calibri", size=10, bold=True, color="1E40AF"),
+        "dikerjakan": Font(name="Calibri", size=10, bold=True, color="92400E"),
+        "selesai": Font(name="Calibri", size=10, bold=True, color="065F46"),
+    }
+
+    headers = [
+        "No", "ID", "Waktu Lapor", "Judul Laporan", "Kategori", "Lokasi", "Gedung",
+        "Lantai", "Urgensi", "Status", "Skor", "Pelapor", "Dukungan",
+        "Target Selesai", "Selesai Pada", "Rating", "Petugas", "Catatan Perbaikan", "Deskripsi"
+    ]
+    total_cols = len(headers)
+    last_col_letter = get_column_letter(total_cols)
+
+    # Row 1: Title Banner
+    ws.merge_cells(f"A1:{last_col_letter}1")
+    ws["A1"] = "REKAPITULASI LAPORAN FASILITAS & KEBERSIHAN KAMPUS — LAPORFASIL"
+    ws["A1"].font = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
+    ws["A1"].fill = title_fill
+    ws["A1"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[1].height = 30
+
+    # Row 2: Metadata Subtitle
+    ws.merge_cells(f"A2:{last_col_letter}2")
+    ws["A2"] = (
+        f"Periode: {periode_label}  |  Filter Status: {status_label}  |  "
+        f"Total Data: {len(laporan_rows)} laporan  |  Diekspor: {now_local.strftime('%d %b %Y, %H:%M WIB')}"
+    )
+    ws["A2"].font = Font(name="Calibri", size=10, italic=True, color="065F46")
+    ws["A2"].fill = sub_fill
+    ws["A2"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws.row_dimensions[2].height = 22
+
+    # Row 3: Spacer
+    ws.row_dimensions[3].height = 8
+
+    # Row 4: Table Headers
+    ws.row_dimensions[4].height = 26
+    for col_idx, text in enumerate(headers, start=1):
+        cell = ws.cell(row=4, column=col_idx, value=text)
+        cell.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = cell_border
+
+    center_cols = {1, 2, 3, 8, 9, 10, 11, 13, 14, 15, 16}
+    wrap_cols = {4, 6, 18, 19}
+
+    for idx, l in enumerate(laporan_rows, start=1):
+        row_num = 4 + idx
+        row_vals = [
+            idx,
+            l.pk,
+            timezone.localtime(l.dibuat).strftime("%d/%m/%Y %H:%M"),
+            _sanitize_csv_cell(l.judul),
+            _sanitize_csv_cell(l.get_kategori_display()),
+            _sanitize_csv_cell(l.lokasi.nama),
+            _sanitize_csv_cell(l.lokasi.gedung),
+            _sanitize_csv_cell(l.get_floor_display()),
+            _sanitize_csv_cell(l.get_urgensi_display()),
+            _sanitize_csv_cell(l.get_status_display()),
+            l.skor,
+            _sanitize_csv_cell(f"{l.pelapor.username} (Anonim)" if l.is_anonim else l.pelapor.username),
+            l.pendukung.count(),
+            l.target_selesai.strftime("%d/%m/%Y") if l.target_selesai else "-",
+            timezone.localtime(l.selesai_pada).strftime("%d/%m/%Y %H:%M") if l.selesai_pada else "-",
+            f"{l.rating_perbaikan}/5" if l.rating_perbaikan else "-",
+            _sanitize_csv_cell(l.petugas.username if l.petugas else "-"),
+            _sanitize_csv_cell(l.catatan_perbaikan.strip() if l.catatan_perbaikan else "-"),
+            _sanitize_csv_cell(l.deskripsi.strip() if l.deskripsi else "-"),
+        ]
+        ws.row_dimensions[row_num].height = 24
+        for col_idx, val in enumerate(row_vals, start=1):
+            cell = ws.cell(row=row_num, column=col_idx, value=val)
+            cell.font = Font(name="Calibri", size=10, color="111827")
+            cell.border = cell_border
+            if idx % 2 == 0:
+                cell.fill = zebra_fill
+            cell.alignment = Alignment(
+                horizontal="center" if col_idx in center_cols else "left",
+                vertical="center",
+                wrap_text=col_idx in wrap_cols,
+            )
+            if col_idx == 10 and l.status in status_fills:
+                cell.fill = status_fills[l.status]
+                cell.font = status_fonts[l.status]
+
+    # Set clean column widths
+    fixed_widths = {
+        1: 6, 2: 7, 3: 17, 4: 30, 5: 20, 6: 22, 7: 18,
+        8: 15, 9: 11, 10: 14, 11: 8, 12: 18, 13: 10,
+        14: 14, 15: 17, 16: 9, 17: 14, 18: 32, 19: 36,
+    }
+    for col_idx, width in fixed_widths.items():
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
+
+    ws.freeze_panes = "A5"
+    ws.auto_filter.ref = f"A4:{last_col_letter}{max(4, 4 + len(laporan_rows))}"
+
+    # Sheet 2: Ringkasan KPI & Kategori
+    ws2 = wb.create_sheet(title="Ringkasan")
+    ws2.merge_cells("A1:C1")
+    ws2["A1"] = f"RINGKASAN STATISTIK ({periode_label})"
+    ws2["A1"].font = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
+    ws2["A1"].fill = title_fill
+    ws2["A1"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
+    ws2.row_dimensions[1].height = 28
+
+    total_n = len(laporan_rows)
+    counts_status = {code: sum(1 for r in laporan_rows if r.status == code) for code, _ in Laporan.STATUS}
+    rated = [r.rating_perbaikan for r in laporan_rows if r.rating_perbaikan]
+    avg_rating = f"{round(sum(rated) / len(rated), 1)}/5 ({len(rated)} ulasan)" if rated else "Belum ada"
+
+    kpi_rows = [
+        ("Metrik", "Nilai", "Keterangan"),
+        ("Total Laporan", total_n, f"Periode: {periode_label}"),
+        ("Status Dilaporkan", counts_status.get("dilaporkan", 0), "Menunggu verifikasi/penanganan"),
+        ("Status Diverifikasi", counts_status.get("diverifikasi", 0), "Sudah diverifikasi staf"),
+        ("Status Dikerjakan", counts_status.get("dikerjakan", 0), "Sedang dalam perbaikan"),
+        ("Status Selesai", counts_status.get("selesai", 0), f"Tingkat selesai: {round(counts_status.get('selesai', 0) * 100 / total_n) if total_n else 0}%"),
+        ("Rata-rata Rating Kepuasan", avg_rating, "Penilaian pelapor setelah selesai"),
+    ]
+    for r_idx, r_data in enumerate(kpi_rows, start=3):
+        ws2.row_dimensions[r_idx].height = 22
+        for c_idx, val in enumerate(r_data, start=1):
+            c = ws2.cell(row=r_idx, column=c_idx, value=val)
+            c.border = cell_border
+            if r_idx == 3:
+                c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+                c.fill = header_fill
+                c.alignment = Alignment(horizontal="center", vertical="center")
+            else:
+                c.font = Font(name="Calibri", size=10, bold=(c_idx == 1), color="111827")
+                if r_idx % 2 == 0:
+                    c.fill = zebra_fill
+                c.alignment = Alignment(horizontal="center" if c_idx == 2 else "left", vertical="center")
+
+    # Category Breakdown Table
+    cat_start = len(kpi_rows) + 5
+    cat_counts = {}
+    for r in laporan_rows:
+        lbl = r.get_kategori_display()
+        cat_counts[lbl] = cat_counts.get(lbl, 0) + 1
+    cat_rows = [("Kategori Masalah", "Jumlah Laporan", "Persentase")] + [
+        (k, v, f"{round(v * 100 / total_n, 1) if total_n else 0}%")
+        for k, v in sorted(cat_counts.items(), key=lambda x: -x[1])
+    ]
+    for offset, r_data in enumerate(cat_rows):
+        r_idx = cat_start + offset
+        ws2.row_dimensions[r_idx].height = 22
+        for c_idx, val in enumerate(r_data, start=1):
+            c = ws2.cell(row=r_idx, column=c_idx, value=val)
+            c.border = cell_border
+            if offset == 0:
+                c.font = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+                c.fill = header_fill
+                c.alignment = Alignment(horizontal="center", vertical="center")
+            else:
+                c.font = Font(name="Calibri", size=10, color="111827")
+                if offset % 2 == 0:
+                    c.fill = zebra_fill
+                c.alignment = Alignment(horizontal="center" if c_idx in {2, 3} else "left", vertical="center")
+
+    ws2.column_dimensions["A"].width = 30
+    ws2.column_dimensions["B"].width = 22
+    ws2.column_dimensions["C"].width = 36
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+
+    waktu_str = now_local.strftime("%Y%m%d_%H%M")
+    response = HttpResponse(
+        buf.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="laporfasil_{periode}_{waktu_str}.xlsx"'
     return response
 
 

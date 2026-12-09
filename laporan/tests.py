@@ -662,3 +662,27 @@ class LaporanTests(TestCase):
         data2 = resp2.json()
         self.assertFalse(data2["supported"])
         self.assertEqual(data2["count"], 0)
+
+    def test_ekspor_excel_berformat_dan_filter_periode(self):
+        import io
+        from openpyxl import load_workbook
+
+        self.buat(judul="AC bocor di lantai 2", status="dilaporkan")
+        self.buat(judul="Lampu koridor selesai", status="selesai")
+
+        # Mahasiswa dilarang ekspor
+        self.client.force_login(self.mhs)
+        self.assertEqual(self.client.get(reverse("ekspor_excel")).status_code, 302)
+
+        # Staf mendapat file .xlsx dengan 2 sheet & filter status
+        self.client.force_login(self.staf)
+        resp = self.client.get(reverse("ekspor_excel"), {"periode": "bulan_ini", "status": "dilaporkan"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("spreadsheetml.sheet", resp["Content-Type"])
+        self.assertIn(".xlsx", resp["Content-Disposition"])
+
+        wb = load_workbook(io.BytesIO(resp.content))
+        self.assertEqual(wb.sheetnames, ["Rekap Laporan", "Ringkasan"])
+        ws = wb["Rekap Laporan"]
+        self.assertEqual(ws["D5"].value, "AC bocor di lantai 2")
+        self.assertIsNone(ws["D6"].value)
