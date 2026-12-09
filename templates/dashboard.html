@@ -113,30 +113,112 @@
     height: 104px;
   }
 }
+
+/* STAFF HEADER ACTION BAR */
+.staff-header-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.staff-action-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.staff-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.staff-action-btn.is-primary {
+  background: linear-gradient(135deg, #2DD4BF 0%, #BEF264 100%);
+  color: #0B110E;
+  border: 1px solid rgba(190, 242, 100, 0.5);
+  box-shadow: 0 4px 14px rgba(190, 242, 100, 0.22);
+}
+.staff-action-btn.is-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  color: #0B110E;
+}
+.staff-action-btn.is-export {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.36);
+}
+[data-theme="light"] .staff-action-btn.is-export {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.34);
+}
+.staff-action-btn.is-export:hover {
+  background: rgba(16, 185, 129, 0.24);
+  transform: translateY(-1px);
+}
+.staff-action-btn.is-glass {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--ln-dark);
+}
+.staff-action-btn.is-glass:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-light);
+  transform: translateY(-1px);
+}
+@media (max-width: 680px) {
+  .staff-action-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .staff-action-btn {
+    width: 100%;
+    padding: 0 10px;
+    font-size: 12.5px;
+    height: 42px;
+  }
+}
 </style>
 
 <!-- HEADER DASHBOARD -->
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
+<div class="staff-header-wrap">
   <div>
     <h1 style="margin:0 0 6px;">Dashboard Manajemen Staf</h1>
     <p class="mu" style="margin:0;">Kelola laporan fasilitas, kebersihan, keamanan, pantau status pengerjaan, dan unggah bukti hasil penanganan.</p>
   </div>
-  <div style="display:flex; gap:10px; flex-wrap:wrap;">
-    <a href="{% url 'kelola_pengumuman' %}" class="btn sm btn-primary" style="display:inline-flex; align-items:center; gap:6px;" title="Kelola, publikasikan, edit, dan hapus jadwal info pemeliharaan">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      Info Pemeliharaan
+  <div class="staff-action-bar">
+    <a href="{% url 'kelola_pengumuman' %}" class="staff-action-btn is-primary" title="Kelola, publikasikan, edit, dan hapus jadwal info pemeliharaan">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Info Pemeliharaan</span>
     </a>
-    <a href="{% url 'ekspor_excel' %}" data-open-export-modal class="btn sm" style="background:#059669; border-color:#059669; color:#FFFFFF; display:inline-flex; align-items:center; gap:6px;" title="Pilih periode dan unduh rekap Spreadsheet / CSV">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Ekspor Spreadsheet / CSV
+    <a href="{% url 'ekspor_excel' %}" data-open-export-modal class="staff-action-btn is-export" title="Pilih periode dan unduh rekap Spreadsheet / CSV">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Ekspor Data</span>
     </a>
-    <a href="{% url 'qr_daftar' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;" title="Daftar dan cetak kode QR per lantai">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/></svg>
-      QR Per Lantai
+    <a href="{% url 'qr_daftar' %}" class="staff-action-btn is-glass" title="Poster QR siap tempel per lantai">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/></svg>
+      <span>Poster QR Lantai</span>
     </a>
-    <a href="{% url 'buat' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Buat Laporan Baru
+    <a href="{% url 'buat' %}" class="staff-action-btn is-glass">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Buat Laporan</span>
     </a>
   </div>
 </div>
