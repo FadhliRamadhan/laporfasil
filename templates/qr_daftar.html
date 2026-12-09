@@ -1,9 +1,113 @@
 {% extends "base.html" %}
-{% block title %}Kode QR ruangan{% endblock %}
+{% block title %}Kode QR Per Lantai - LaporFasil{% endblock %}
 {% block content %}
-<h1>Kode QR ruangan</h1>
-<p class="mu">Cetak dan tempel di ruangan. Scan membuka form laporan dengan lokasi sudah terisi.</p>
-<div class="grid">{% for x in lokasi %}
-<div class="card"><img src="{% url 'qr' x.kode %}" alt="Kode QR {{ x }}" width="160" height="160"><p>{{ x }}</p></div>
-{% endfor %}</div>
+<style>
+.qr-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.qr-floor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+.qr-floor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  gap: 12px;
+}
+.qr-floor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+.qr-frame {
+  background: #FFFFFF;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 19, 0.1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+}
+.qr-frame img {
+  display: block;
+  width: 168px;
+  height: 168px;
+}
+.qr-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+}
+.qr-actions a {
+  flex: 1;
+  justify-content: center;
+  font-size: 12px;
+  padding: 8px 10px;
+}
+@media print {
+  header, footer, .mobile-bottom-nav, .no-print { display: none !important; }
+  body { background: #FFFFFF !important; color: #000000 !important; padding: 0 !important; }
+  .qr-floor-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .qr-floor-card {
+    background: #FFFFFF !important;
+    border: 1px solid #CBD5E1 !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+    break-inside: avoid;
+  }
+}
+</style>
+
+<div class="qr-header-row">
+  <div>
+    <div style="margin-bottom: 10px;" class="no-print">
+      <a href="{% url 'dashboard' %}" class="btn sm alt" style="display:inline-flex; align-items:center; gap:6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Kembali ke Dashboard Staf
+      </a>
+    </div>
+    <h1 style="margin:0 0 6px;">Kode QR Pelaporan Per Lantai</h1>
+    <p class="mu" style="margin:0;">Cetak dan tempel di setiap lantai Gedung Baru Fasilkom UI. Saat dipindai, formulir laporan terbuka dengan denah lantai tersebut otomatis terpilih.</p>
+  </div>
+  <button type="button" onclick="window.print()" class="btn sm no-print" style="display:inline-flex; align-items:center; gap:6px;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+    Cetak Semua QR
+  </button>
+</div>
+
+<div class="qr-floor-grid">
+  {% for f in floors %}
+  <div class="card card-hover qr-floor-card">
+    <span class="qr-floor-badge">{{ f.label }}</span>
+    <div class="qr-frame">
+      <img src="{% url 'qr_lantai' f.code %}" alt="Kode QR {{ f.label }}" width="168" height="168">
+    </div>
+    <div>
+      <strong style="display:block; font-size:15px; color:var(--ink);">{{ f.label }}</strong>
+      <p class="mu" style="margin:4px 0 0; font-size:12.5px; line-height:1.4;">{{ f.desc }}</p>
+    </div>
+    <div class="qr-actions no-print">
+      <a href="{{ f.report_url }}" class="btn sm alt" title="Pratinjau formulir untuk {{ f.label }}">Buka Form</a>
+      <a href="{% url 'qr_lantai' f.code %}" download="QR_LaporFasil_Lantai_{{ f.code }}.png" class="btn sm">Unduh PNG</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
 {% endblock %}

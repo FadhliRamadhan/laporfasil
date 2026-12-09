@@ -28,6 +28,7 @@ urlpatterns = [
     path("dashboard/pengumuman/<int:pk>/edit/", views.edit_pengumuman, name="edit_pengumuman"),
     path("dashboard/pengumuman/<int:pk>/hapus/", views.hapus_pengumuman, name="hapus_pengumuman"),
     path("qr/", views.qr_daftar, name="qr_daftar"),
+    path("qr/lantai/<str:floor>.png", views.qr_lantai, name="qr_lantai"),
     path("qr/<slug:kode>.png", views.qr, name="qr"),
     path("daftar/", views.daftar, name="daftar"),
 ]

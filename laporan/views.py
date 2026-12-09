@@ -14,7 +14,7 @@ from django.core.files import File
 from django.core.files.storage import default_storage
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Q
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -280,7 +280,14 @@ def edit_profil(request):
 @login_required
 def buat(request):
     awal = Lokasi.objects.filter(kode=request.GET.get("lokasi")).first()
-    form = LaporanForm(request.POST or None, request.FILES or None, initial={"lokasi": awal})
+    floor_dict = dict(Laporan.FLOOR_CHOICES)
+    floor_param = (request.GET.get("floor") or "").strip().upper()
+    initial_data = {"lokasi": awal}
+    selected_floor_label = ""
+    if floor_param in floor_dict:
+        initial_data["floor"] = floor_param
+        selected_floor_label = floor_dict[floor_param]
+    form = LaporanForm(request.POST or None, request.FILES or None, initial=initial_data)
     duplikat = []
     pending_foto_name = ""
     if request.method == "POST" and form.is_valid():
@@ -320,6 +327,7 @@ def buat(request):
         "semua_lokasi": Lokasi.objects.all(),
         "semua_kategori": Laporan.KATEGORI,
         "floor_choices": Laporan.FLOOR_CHOICES,
+        "selected_floor_label": selected_floor_label,
     })
 
 
@@ -402,6 +410,7 @@ def edit_laporan(request, pk):
         "semua_lokasi": Lokasi.objects.all(),
         "semua_kategori": Laporan.KATEGORI,
         "floor_choices": Laporan.FLOOR_CHOICES,
+        "selected_floor_label": "",
     })
 
 
@@ -957,9 +966,39 @@ def ekspor_excel(request):
     return response
 
 
+FLOOR_DESCRIPTIONS = {
+    "D": "Administrasi, Kantin & Fasilitas Umum",
+    "1": "Ruang Kuliah & Layanan Mahasiswa",
+    "2": "Ruang Kelas & Laboratorium",
+    "3": "Laboratorium & Ruang Diskusi",
+    "5": "Ruang Kelas & Lab Riset",
+    "6": "Ruang Dosen & Administrasi",
+    "7": "Ruang Pertemuan & Auditorium",
+}
+
+
 @staf_only
 def qr_daftar(request):
-    return render(request, "qr_daftar.html", {"lokasi": Lokasi.objects.all()})
+    floors = [
+        {
+            "code": code,
+            "label": label,
+            "desc": FLOOR_DESCRIPTIONS.get(code, "Area Gedung Baru Fasilkom UI"),
+            "report_url": reverse("buat") + f"?floor={code}",
+        }
+        for code, label in Laporan.FLOOR_CHOICES
+    ]
+    return render(request, "qr_daftar.html", {"floors": floors})
+
+
+def qr_lantai(request, floor):
+    floor_code = (floor or "").strip().upper()
+    if floor_code not in dict(Laporan.FLOOR_CHOICES):
+        raise Http404("Lantai tidak ditemukan.")
+    url = request.build_absolute_uri(reverse("buat")) + f"?floor={floor_code}"
+    buf = io.BytesIO()
+    qrcode.make(url).save(buf, format="PNG")
+    return HttpResponse(buf.getvalue(), content_type="image/png")
 
 
 def qr(request, kode):

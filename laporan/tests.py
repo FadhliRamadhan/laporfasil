@@ -686,3 +686,25 @@ class LaporanTests(TestCase):
         ws = wb["Rekap Laporan"]
         self.assertEqual(ws["D5"].value, "AC bocor di lantai 2")
         self.assertIsNone(ws["D6"].value)
+
+    def test_qr_per_lantai_dan_prefill_form(self):
+        self.client.force_login(self.staf)
+        resp_list = self.client.get(reverse("qr_daftar"))
+        self.assertEqual(resp_list.status_code, 200)
+        self.assertEqual(len(resp_list.context["floors"]), len(Laporan.FLOOR_CHOICES))
+        self.assertContains(resp_list, "Lantai Dasar (D)")
+        self.assertContains(resp_list, "Lantai 2")
+
+        # QR lantai valid mengembalikan PNG, lantai tidak valid (4) mengembalikan 404
+        resp_png = self.client.get(reverse("qr_lantai", args=["2"]))
+        self.assertEqual(resp_png.status_code, 200)
+        self.assertEqual(resp_png["Content-Type"], "image/png")
+        self.assertEqual(self.client.get(reverse("qr_lantai", args=["4"])).status_code, 404)
+
+        # Membuka form dengan ?floor=2 langsung memilih Lantai 2
+        self.client.force_login(self.mhs)
+        resp_form = self.client.get(reverse("buat"), {"floor": "2"})
+        self.assertEqual(resp_form.status_code, 200)
+        self.assertEqual(resp_form.context["form"].initial.get("floor"), "2")
+        self.assertEqual(resp_form.context["selected_floor_label"], "Lantai 2")
+        self.assertContains(resp_form, "Denah Lantai 2 siap digunakan")
