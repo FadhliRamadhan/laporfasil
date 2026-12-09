@@ -48,10 +48,9 @@ class LaporanForm(forms.ModelForm):
         label="Lokasi",
         widget=forms.TextInput(attrs={
             "placeholder": "Ketik lokasi ruangan / fasilitas (contoh: Ruang 2101, Gedung Fasilkom)",
-            "list": "daftar-lokasi",
             "autocomplete": "off",
         }),
-        help_text="Ketik nama lokasi atau pilih dari saran yang muncul saat Anda mengetik."
+        help_text="Ketik nama ruangan atau lokasi fasilitas (atau klik ruangan pada denah di bawah)."
     )
     kategori = forms.CharField(
         label="Kategori",

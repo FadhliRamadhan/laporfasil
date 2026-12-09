@@ -382,14 +382,6 @@
       </div>
     </div>
 
-    <!-- DATALIST UNTUK AUTOCOMPLETE KETIK LOKASI -->
-    <datalist id="daftar-lokasi">
-      {% for lok in semua_lokasi %}
-      <option value="{{ lok }}"></option>
-      <option value="{{ lok.nama }}"></option>
-      {% endfor %}
-    </datalist>
-
     <!-- DATALIST UNTUK AUTOCOMPLETE KETIK KATEGORI -->
     <datalist id="daftar-kategori">
       {% for code, label in semua_kategori %}
