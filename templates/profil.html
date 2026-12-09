@@ -202,6 +202,30 @@
   background: #0B110E;
 }
 
+.notif-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-top: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--ln);
+  color: var(--mu);
+}
+.notif-status-pill.is-on {
+  background: var(--success-light);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+.notif-status-pill.is-blocked {
+  background: var(--danger-light);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
 .quick-card-title {
   color: var(--ink);
   font-size: 15px;
@@ -334,11 +358,11 @@
     </div>
   </div>
 
-  <!-- PREFERENSI TAMPILAN & SUARA -->
+  <!-- PREFERENSI TAMPILAN, SUARA & NOTIFIKASI HP -->
   <section id="preferensi" class="card prefs-card" style="scroll-margin-top: 90px;">
     <div style="margin-bottom: 16px;">
-      <h2 style="font-size: 18px; margin: 0 0 4px;">Preferensi Tampilan &amp; Suara</h2>
-      <p class="mu" style="margin: 0; font-size: 13px;">Atur tema glassmorphism dan efek suara tombol sesuai kenyamanan Anda.</p>
+      <h2 style="font-size: 18px; margin: 0 0 4px;">Preferensi Tampilan, Suara &amp; Notifikasi HP</h2>
+      <p class="mu" style="margin: 0; font-size: 13px;">Atur tema glassmorphism, efek suara tombol, dan sambungkan notifikasi langsung ke perangkat / HP Anda.</p>
     </div>
 
     <div class="prefs-list">
@@ -381,7 +405,34 @@
           <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
         </button>
       </div>
+
+      <!-- 3. NOTIFIKASI PERANGKAT / HP -->
+      <div class="pref-row">
+        <div class="pref-info">
+          <div class="pref-icon-box" style="background: var(--success-light); border-color: var(--success-border); color: var(--success);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </div>
+          <div>
+            <p class="pref-title">Notifikasi Langsung ke HP &amp; Perangkat</p>
+            <p class="pref-desc">Kirim notifikasi sistem (dengan getar &amp; buka detail laporan) setiap kali ada pembaruan status atau laporan baru.</p>
+            <span id="pref-notif-status" class="notif-status-pill">Memeriksa izin browser...</span>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="pref-notif-switch" class="glass-switch" role="switch" aria-checked="false">
+            <span id="pref-notif-label">Nonaktif</span>
+            <span class="glass-switch-track"><span class="glass-switch-thumb"></span></span>
+          </button>
+          <button type="button" id="pref-notif-test" class="btn sm alt" style="border-radius:999px; padding:8px 14px; font-size:12.5px;">
+            Tes Notifikasi
+          </button>
+        </div>
+      </div>
     </div>
+
+    <p class="mu" style="margin:12px 0 0; font-size:12px; line-height:1.5;">
+      <strong>Tips untuk HP (Android &amp; iPhone):</strong> Buka menu browser lalu pilih <em>Tambahkan ke Layar Utama (Add to Home Screen)</em> agar LaporFasil terpasang sebagai aplikasi (PWA) dan notifikasi tampil rapi di layar kunci HP Anda.
+    </p>
   </section>
 
   <!-- MENU NAVIGASI CEPAT -->
@@ -511,6 +562,10 @@
     const lightBtn = document.getElementById('pref-theme-light');
     const soundSwitch = document.getElementById('pref-sound-switch');
     const soundLabel = document.getElementById('pref-sound-label');
+    const notifSwitch = document.getElementById('pref-notif-switch');
+    const notifLabel = document.getElementById('pref-notif-label');
+    const notifStatus = document.getElementById('pref-notif-status');
+    const notifTestBtn = document.getElementById('pref-notif-test');
 
     function syncUI() {
       const theme = prefs.getTheme();
@@ -520,11 +575,51 @@
       const soundOn = prefs.isSoundEnabled();
       soundSwitch.setAttribute('aria-checked', soundOn ? 'true' : 'false');
       soundLabel.textContent = soundOn ? 'Aktif' : 'Senyap';
+
+      const nst = prefs.getDeviceNotifState();
+      notifSwitch.setAttribute('aria-checked', nst.enabled ? 'true' : 'false');
+      notifLabel.textContent = nst.enabled ? 'Aktif' : 'Nonaktif';
+      notifStatus.className = 'notif-status-pill';
+      if (!nst.supported) {
+        notifStatus.textContent = 'Browser belum mendukung notifikasi perangkat';
+      } else if (nst.permission === 'denied') {
+        notifStatus.classList.add('is-blocked');
+        notifStatus.textContent = 'Diblokir — ubah izin notifikasi di pengaturan browser HP';
+      } else if (nst.enabled) {
+        notifStatus.classList.add('is-on');
+        notifStatus.textContent = 'Aktif · Tersambung ke notifikasi perangkat ini';
+      } else {
+        notifStatus.textContent = 'Belum diaktifkan di perangkat ini';
+      }
     }
 
     darkBtn.addEventListener('click', () => prefs.setTheme('dark'));
     lightBtn.addEventListener('click', () => prefs.setTheme('light'));
     soundSwitch.addEventListener('click', () => prefs.setSoundEnabled(!prefs.isSoundEnabled()));
+
+    notifSwitch.addEventListener('click', async () => {
+      const nst = prefs.getDeviceNotifState();
+      if (nst.enabled) {
+        prefs.disableDeviceNotif();
+      } else {
+        const res = await prefs.enableDeviceNotif();
+        if (!res.ok && res.reason) {
+          notifStatus.className = 'notif-status-pill is-blocked';
+          notifStatus.textContent = res.reason;
+        }
+      }
+      syncUI();
+    });
+
+    notifTestBtn.addEventListener('click', async () => {
+      const res = await prefs.sendTestDeviceNotif();
+      if (!res.ok && res.reason) {
+        notifStatus.className = 'notif-status-pill is-blocked';
+        notifStatus.textContent = res.reason;
+      } else {
+        syncUI();
+      }
+    });
 
     window.addEventListener('laporfasil:prefschange', syncUI);
     syncUI();

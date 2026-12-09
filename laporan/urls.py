@@ -30,5 +30,9 @@ urlpatterns = [
     path("qr/", views.qr_daftar, name="qr_daftar"),
     path("qr/lantai/<str:floor>.png", views.qr_lantai, name="qr_lantai"),
     path("qr/<slug:kode>.png", views.qr, name="qr"),
+    path("api/notifikasi/", views.api_notifikasi, name="api_notifikasi"),
+    path("manifest.json", views.manifest_json, name="manifest_json"),
+    path("sw.js", views.service_worker, name="service_worker"),
+    path("app-icon.svg", views.app_icon_svg, name="app_icon_svg"),
     path("daftar/", views.daftar, name="daftar"),
 ]

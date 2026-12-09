@@ -325,9 +325,10 @@ class LaporanTests(TestCase):
         resp_beranda = self.client.get(reverse("beranda"))
         self.assertRedirects(resp_beranda, reverse("dashboard"))
 
-        # 3. Staf dapat membuka halaman profil
+        # 3. Staf dapat membuka halaman profil untuk mengatur preferensi tema, suara, & notifikasi HP
         resp_profil = self.client.get(reverse("profil"))
         self.assertEqual(resp_profil.status_code, 200)
+        self.assertContains(resp_profil, "Preferensi Tampilan, Suara")
 
         # 4. Staf membuka laporan-saya langsung diarahkan ke dashboard
         resp_saya = self.client.get(reverse("laporan_saya"))
@@ -708,3 +709,26 @@ class LaporanTests(TestCase):
         self.assertEqual(resp_form.context["form"].initial.get("floor"), "2")
         self.assertEqual(resp_form.context["selected_floor_label"], "Lantai 2")
         self.assertContains(resp_form, "Denah Lantai 2 siap digunakan")
+
+    def test_pwa_dan_api_notifikasi_perangkat(self):
+        # Manifest, icon, dan service worker tersedia publik
+        resp_manifest = self.client.get(reverse("manifest_json"))
+        self.assertEqual(resp_manifest.status_code, 200)
+        self.assertEqual(resp_manifest.json()["short_name"], "LaporFasil")
+
+        resp_sw = self.client.get(reverse("service_worker"))
+        self.assertEqual(resp_sw.status_code, 200)
+        self.assertEqual(resp_sw["Service-Worker-Allowed"], "/")
+
+        resp_icon = self.client.get(reverse("app_icon_svg"))
+        self.assertEqual(resp_icon.status_code, 200)
+
+        # API notifikasi butuh login dan mengembalikan JSON item notifikasi
+        self.assertEqual(self.client.get(reverse("api_notifikasi")).status_code, 302)
+        self.buat(judul="Keran rusak lantai 1", status="dilaporkan")
+        self.client.force_login(self.staf)
+        resp_api = self.client.get(reverse("api_notifikasi"))
+        self.assertEqual(resp_api.status_code, 200)
+        payload = resp_api.json()
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(payload["items"][0]["judul"], "Keran rusak lantai 1")

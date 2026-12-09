@@ -665,6 +665,17 @@ def hapus_pengumuman(request, pk):
     return redirect("kelola_pengumuman")
 
 
+FLOOR_DESCRIPTIONS = {
+    "D": "Administrasi, Kantin & Fasilitas Umum",
+    "1": "Ruang Kuliah & Layanan Mahasiswa",
+    "2": "Ruang Kelas & Laboratorium",
+    "3": "Laboratorium & Ruang Diskusi",
+    "5": "Ruang Kelas & Lab Riset",
+    "6": "Ruang Dosen & Administrasi",
+    "7": "Ruang Pertemuan & Auditorium",
+}
+
+
 def _filter_laporan_ekspor(request, default_periode="semua"):
     """Filter laporan untuk ekspor berdasarkan periode waktu dan status."""
     periode = (request.GET.get("periode") or default_periode).strip().lower()
@@ -966,17 +977,6 @@ def ekspor_excel(request):
     return response
 
 
-FLOOR_DESCRIPTIONS = {
-    "D": "Administrasi, Kantin & Fasilitas Umum",
-    "1": "Ruang Kuliah & Layanan Mahasiswa",
-    "2": "Ruang Kelas & Laboratorium",
-    "3": "Laboratorium & Ruang Diskusi",
-    "5": "Ruang Kelas & Lab Riset",
-    "6": "Ruang Dosen & Administrasi",
-    "7": "Ruang Pertemuan & Auditorium",
-}
-
-
 @staf_only
 def qr_daftar(request):
     floors = [
@@ -1007,6 +1007,113 @@ def qr(request, kode):
     buf = io.BytesIO()
     qrcode.make(url).save(buf, format="PNG")
     return HttpResponse(buf.getvalue(), content_type="image/png")
+
+
+@login_required
+def api_notifikasi(request):
+    from .context_processors import notifikasi_pengguna
+
+    data = notifikasi_pengguna(request)
+    items = [
+        {
+            "id": f"riwayat-{item['riwayat_id']}" if "riwayat_id" in item else f"laporan-{item['pk']}",
+            "pk": item["pk"],
+            "judul": item["judul"],
+            "pesan": item["pesan"],
+            "status": item["status"],
+            "status_label": item["status_label"],
+            "dibaca": item.get("dibaca", False),
+            "url": reverse("detail", args=[item["pk"]]),
+            "waktu": timezone.localtime(item["waktu"]).strftime("%d %b %Y, %H:%M"),
+        }
+        for item in data["notif_items"]
+    ]
+    return JsonResponse({"count": data["notif_count"], "items": items})
+
+
+def manifest_json(request):
+    manifest = {
+        "name": "LaporFasil — Aspirasi & Fasilitas Kampus",
+        "short_name": "LaporFasil",
+        "description": "Sistem pelaporan fasilitas, kebersihan, dan kenyamanan kampus.",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#0A0F0D",
+        "theme_color": "#0A0F0D",
+        "lang": "id",
+        "icons": [
+            {
+                "src": "/app-icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
+                "purpose": "any maskable",
+            }
+        ],
+    }
+    return JsonResponse(manifest, content_type="application/manifest+json")
+
+
+def app_icon_svg(request):
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#BEF264"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="#0A0F0D"/>
+  <rect x="12" y="12" width="168" height="168" rx="34" fill="none" stroke="url(#g)" stroke-width="6" opacity="0.5"/>
+  <path d="M58 52h22v70h54v20H58V52z" fill="url(#g)"/>
+  <circle cx="132" cy="64" r="14" fill="#BEF264"/>
+</svg>"""
+    return HttpResponse(svg, content_type="image/svg+xml")
+
+
+def service_worker(request):
+    sw_js = """self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('push', (event) => {
+  let payload = { title: 'LaporFasil', body: 'Ada pembaruan status laporan fasilitas.', url: '/' };
+  try {
+    if (event.data) payload = Object.assign(payload, event.data.json());
+  } catch (e) {}
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/app-icon.svg',
+      badge: '/app-icon.svg',
+      vibrate: [180, 80, 180],
+      data: { url: payload.url || '/' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if (client.url.includes(targetUrl) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
+});
+"""
+    resp = HttpResponse(sw_js, content_type="application/javascript")
+    resp["Service-Worker-Allowed"] = "/"
+    return resp
 
 
 def daftar(request):

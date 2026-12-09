@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0A0F0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LaporFasil">
+<link rel="manifest" href="{% url 'manifest_json' %}">
+<link rel="icon" type="image/svg+xml" href="{% url 'app_icon_svg' %}">
+<link rel="apple-touch-icon" href="{% url 'app_icon_svg' %}">
 <title>{% block title %}LaporFasil - Sistem Aspirasi & Fasilitas Kampus{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1199,7 +1206,7 @@ footer strong {
           <span>Lapor Isu</span>
         </a>
         <div class="user-profile-capsule">
-          <a href="{% url 'profil' %}" class="user-profile-link" title="Lihat Profil & Akun">
+          <a href="{% url 'profil' %}" class="user-profile-link" title="Profil, Tema, Suara & Notifikasi HP">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             {{ user.username }}
             {% if user.is_staff %}<span class="badge" style="background:#059669; color:#fff; font-size:10px; padding:1px 6px;">Staf</span>{% endif %}
@@ -1245,6 +1252,10 @@ footer strong {
           {% else %}
           <p class="mu" style="font-size:13px; text-align:center; padding:18px 8px; margin:0;">Belum ada pembaruan baru.</p>
           {% endif %}
+          <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--ln); display:flex; justify-content:space-between; align-items:center;">
+            <span class="mu" style="font-size:11px;">Notifikasi Perangkat / HP</span>
+            <a href="{% url 'profil' %}#preferensi" style="font-size:12px; font-weight:700;">Atur &rarr;</a>
+          </div>
         </div>
       </div>
       {% endif %}
@@ -1468,52 +1479,11 @@ footer strong {
 
 <script>
   (function() {
-    const modal = document.getElementById('export-modal');
-    if (!modal) return;
-    const form = document.getElementById('export-modal-form');
-    const customDates = document.getElementById('export-custom-dates');
-    const closeBtn = document.getElementById('export-modal-close');
-    const cancelBtn = document.getElementById('export-modal-cancel');
-    const excelUrl = '{% url "ekspor_excel" %}';
-    const csvUrl = '{% url "ekspor_csv" %}';
-
-    function openModal(e) {
-      if (e) e.preventDefault();
-      modal.style.display = 'flex';
-    }
-    function closeModal() {
-      modal.style.display = 'none';
-    }
-
-    document.querySelectorAll('[data-open-export-modal]').forEach((el) => {
-      el.addEventListener('click', openModal);
-    });
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-    form.querySelectorAll('input[name="periode"]').forEach((radio) => {
-      radio.addEventListener('change', () => {
-        customDates.style.display = radio.value === 'kustom' && radio.checked ? 'grid' : 'none';
-      });
-    });
-    form.querySelectorAll('input[name="export_format"]').forEach((radio) => {
-      radio.addEventListener('change', () => {
-        form.action = radio.value === 'csv' ? csvUrl : excelUrl;
-      });
-    });
-    form.addEventListener('submit', () => {
-      const checkedFmt = form.querySelector('input[name="export_format"]:checked');
-      form.action = checkedFmt && checkedFmt.value === 'csv' ? csvUrl : excelUrl;
-      setTimeout(closeModal, 250);
-    });
-  })();
-</script>
-<script>
-  (function() {
     const html = document.documentElement;
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     let audioContext;
+    let swRegistration = null;
 
     function getTheme() {
       return localStorage.getItem('theme') || 'dark';
@@ -1522,6 +1492,9 @@ footer strong {
       const normalized = theme === 'light' ? 'light' : 'dark';
       html.setAttribute('data-theme', normalized);
       localStorage.setItem('theme', normalized);
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', normalized === 'light' ? '#E7F1EE' : '#0A0F0D');
+      }
       window.dispatchEvent(new CustomEvent('laporfasil:prefschange'));
     }
     setTheme(getTheme());
@@ -1565,15 +1538,167 @@ footer strong {
       playClickSound();
     });
 
+    // Service Worker & Device/HP Notifications
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('{% url "service_worker" %}', { scope: '/' })
+        .then((reg) => { swRegistration = reg; })
+        .catch(() => {});
+    }
+
+    function isDeviceNotifSupported() {
+      return 'Notification' in window;
+    }
+    function getDeviceNotifState() {
+      if (!isDeviceNotifSupported()) return { supported: false, enabled: false, permission: 'unsupported' };
+      const perm = Notification.permission;
+      const enabled = perm === 'granted' && localStorage.getItem('deviceNotifEnabled') === 'on';
+      return { supported: true, enabled, permission: perm };
+    }
+    async function showNativeNotification(title, body, url, tag) {
+      if (!isDeviceNotifSupported() || Notification.permission !== 'granted') return false;
+      const opts = {
+        body: body,
+        icon: '/app-icon.svg',
+        badge: '/app-icon.svg',
+        vibrate: [180, 80, 180],
+        tag: tag || 'laporfasil-notif',
+        renotify: true,
+        data: { url: url || '/' },
+      };
+      try {
+        const reg = swRegistration || ('serviceWorker' in navigator ? await navigator.serviceWorker.ready : null);
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, opts);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const n = new Notification(title, opts);
+        n.onclick = () => {
+          window.focus();
+          if (url) window.location.href = url;
+        };
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    async function enableDeviceNotif() {
+      if (!isDeviceNotifSupported()) return { ok: false, reason: 'Browser tidak mendukung notifikasi perangkat.' };
+      let perm = Notification.permission;
+      if (perm === 'default') {
+        perm = await Notification.requestPermission();
+      }
+      if (perm !== 'granted') {
+        localStorage.setItem('deviceNotifEnabled', 'off');
+        window.dispatchEvent(new CustomEvent('laporfasil:prefschange'));
+        return { ok: false, reason: 'Izin notifikasi ditolak. Aktifkan izin notifikasi pada pengaturan browser HP Anda.' };
+      }
+      localStorage.setItem('deviceNotifEnabled', 'on');
+      window.dispatchEvent(new CustomEvent('laporfasil:prefschange'));
+      await pollNotifications(true);
+      await showNativeNotification(
+        'Notifikasi HP Aktif — LaporFasil',
+        'Pembaruan status laporan akan langsung dikirim ke perangkat Anda.',
+        '{% url "profil" %}#preferensi',
+        'laporfasil-welcome'
+      );
+      return { ok: true };
+    }
+    function disableDeviceNotif() {
+      localStorage.setItem('deviceNotifEnabled', 'off');
+      window.dispatchEvent(new CustomEvent('laporfasil:prefschange'));
+    }
+    async function sendTestDeviceNotif() {
+      const st = getDeviceNotifState();
+      if (!st.enabled) {
+        const res = await enableDeviceNotif();
+        return res;
+      }
+      await showNativeNotification(
+        'Tes Notifikasi LaporFasil',
+        'Notifikasi berhasil terhubung ke perangkat/HP Anda!',
+        '{% url "profil" %}#preferensi',
+        'laporfasil-test-' + Date.now()
+      );
+      return { ok: true };
+    }
+
+    const isAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+    async function pollNotifications(seedOnly) {
+      if (!isAuthenticated) return;
+      const st = getDeviceNotifState();
+      if (!st.enabled && !seedOnly) return;
+      try {
+        const res = await fetch('{% url "api_notifikasi" %}', { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const storageKey = 'laporfasil_seen_device_notifs';
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (e) { seen = []; }
+        const seenSet = new Set(seen);
+
+        if (seedOnly && seen.length === 0) {
+          data.items.forEach((item) => seenSet.add(item.id));
+          localStorage.setItem(storageKey, JSON.stringify(Array.from(seenSet).slice(-50)));
+          return;
+        }
+
+        if (st.enabled) {
+          for (const item of data.items) {
+            if (!seenSet.has(item.id) && !item.dibaca) {
+              seenSet.add(item.id);
+              await showNativeNotification(
+                'LaporFasil · ' + item.status_label,
+                item.judul + ' — ' + item.pesan,
+                item.url,
+                'laporfasil-' + item.id
+              );
+            }
+          }
+          localStorage.setItem(storageKey, JSON.stringify(Array.from(seenSet).slice(-50)));
+        }
+
+        // Sinkronkan angka badge lonceng di navbar
+        const notifToggleBtn = document.getElementById('notif-toggle');
+        if (notifToggleBtn) {
+          let badge = notifToggleBtn.querySelector('.notif-badge');
+          if (data.count > 0) {
+            if (!badge) {
+              badge = document.createElement('span');
+              badge.className = 'notif-badge';
+              notifToggleBtn.appendChild(badge);
+            }
+            badge.textContent = data.count;
+          } else if (badge) {
+            badge.remove();
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (isAuthenticated) {
+      pollNotifications(true);
+      setInterval(() => pollNotifications(false), 25000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') pollNotifications(false);
+      });
+    }
+
     window.LaporFasilPrefs = {
       getTheme,
       setTheme,
       isSoundEnabled,
       setSoundEnabled,
       playClickSound,
+      getDeviceNotifState,
+      enableDeviceNotif,
+      disableDeviceNotif,
+      sendTestDeviceNotif,
     };
   })();
 
+  // Dropdown Notifikasi Navbar
   (function() {
     const notifBtn = document.getElementById('notif-toggle');
     const notifDropdown = document.getElementById('notif-dropdown');
@@ -1590,6 +1715,49 @@ footer strong {
         }
       });
     }
+  })();
+
+  // Modal Pilihan Ekspor (Khusus Staf)
+  (function() {
+    const modal = document.getElementById('export-modal');
+    if (!modal) return;
+    const form = document.getElementById('export-modal-form');
+    const customDates = document.getElementById('export-custom-dates');
+    const closeBtn = document.getElementById('export-modal-close');
+    const cancelBtn = document.getElementById('export-modal-cancel');
+    const excelUrl = '{% url "ekspor_excel" %}';
+    const csvUrl = '{% url "ekspor_csv" %}';
+
+    function openModal(e) {
+      if (e) e.preventDefault();
+      modal.style.display = 'flex';
+    }
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    document.querySelectorAll('[data-open-export-modal]').forEach((el) => {
+      el.addEventListener('click', openModal);
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    form.querySelectorAll('input[name="periode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        customDates.style.display = radio.value === 'kustom' && radio.checked ? 'grid' : 'none';
+      });
+    });
+    form.querySelectorAll('input[name="export_format"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        form.action = radio.value === 'csv' ? csvUrl : excelUrl;
+      });
+    });
+    form.addEventListener('submit', () => {
+      const checkedFmt = form.querySelector('input[name="export_format"]:checked');
+      form.action = checkedFmt && checkedFmt.value === 'csv' ? csvUrl : excelUrl;
+      setTimeout(closeModal, 250);
+    });
   })();
 
   (function() {
