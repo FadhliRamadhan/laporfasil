@@ -256,6 +256,9 @@
   gap: 10px;
   align-items: center;
 }
+.filter-search-grid.no-status {
+  grid-template-columns: minmax(220px, 2.2fr) minmax(185px, 1fr) auto;
+}
 .filter-search-input-wrap {
   position: relative;
 }
@@ -915,46 +918,47 @@
   </a>
 </div>
 
-<!-- TOOLBAR PENCARIAN & FILTER -->
-<div class="card filter-toolbar-card">
+<!-- TOOLBAR PENCARIAN & FILTER (UNIFIED COMMAND BAR) -->
+<div class="card cmd-filter-card">
   <form method="get" action="{{ request.path }}" style="margin:0;">
     {% if tab and tab != mode %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
+    {% if kategori %}<input type="hidden" name="kategori" value="{{ kategori }}">{% endif %}
 
-    <div class="filter-search-grid">
-      <div class="filter-search-input-wrap">
-        <input type="text" name="q" value="{{ q }}" placeholder="Cari laporan, fasilitas, ruangan, gedung, atau masalah...">
-        <svg class="filter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <div class="cmd-bar">
+      <div class="cmd-search-box">
+        <svg class="cmd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="cmd-search-input" type="text" name="q" value="{{ q }}" placeholder="Cari laporan, fasilitas, ruangan, atau gedung...">
       </div>
 
-      <div>
-        <select name="status">
+      <span class="cmd-divider"></span>
+
+      <div class="cmd-controls {% if mode == 'selesai' %}single-select{% endif %}">
+        {% if mode != 'selesai' %}
+        <select class="cmd-select-pill" name="status" aria-label="Filter status" onchange="this.form.submit()">
           <option value="">Semua Status</option>
           {% for code, label in status_list %}
+          {% if mode != 'mendesak' or code != 'selesai' %}
           <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+          {% endif %}
           {% endfor %}
         </select>
-      </div>
+        {% endif %}
 
-      <div>
-        <select name="sort">
-          <option value="prioritas" {% if sort == "prioritas" %}selected{% endif %}>Urut: Prioritas Tertinggi</option>
-          <option value="terbaru" {% if sort == "terbaru" %}selected{% endif %}>Urut: Laporan Terbaru</option>
-          <option value="populer" {% if sort == "populer" %}selected{% endif %}>Urut: Dukungan Terbanyak</option>
+        <select class="cmd-select-pill" name="sort" aria-label="Urutkan laporan" onchange="this.form.submit()">
+          <option value="prioritas" {% if sort == "prioritas" %}selected{% endif %}>Urut: Prioritas</option>
+          <option value="terbaru" {% if sort == "terbaru" %}selected{% endif %}>Urut: Terbaru</option>
+          <option value="populer" {% if sort == "populer" %}selected{% endif %}>Urut: Terpopuler</option>
         </select>
-      </div>
 
-      <div class="filter-actions">
-        <button type="submit" class="btn sm">Cari</button>
+        <button type="submit" class="btn sm cmd-submit-btn">Cari</button>
         {% if q or status_filter or kategori or sort != "prioritas" %}
-        <a href="{{ request.path }}#daftar-laporan" class="btn sm alt">Reset</a>
+        <a href="{{ request.path }}#daftar-laporan" class="btn sm alt cmd-reset-btn">Reset</a>
         {% endif %}
       </div>
     </div>
 
-    <div class="filter-divider"></div>
-
-    <!-- CHIPS KATEGORI (CLEAN MODERN SVGS) -->
-    <div class="chips filter-chips-row">
+    <!-- CHIPS KATEGORI (SINGLE-LINE SCROLL STRIP) -->
+    <div class="chips cmd-chip-strip">
       <a class="chip {% if not kategori %}on{% endif %}" href="?{% if status_filter %}status={{ status_filter }}&{% endif %}{% if sort != 'prioritas' %}sort={{ sort }}&{% endif %}{% if q %}q={{ q }}&{% endif %}#daftar-laporan">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:3px;"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
         Semua Isu

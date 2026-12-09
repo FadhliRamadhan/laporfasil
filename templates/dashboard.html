@@ -114,7 +114,7 @@
   }
 }
 
-/* STAFF HEADER ACTION BAR */
+/* STAFF HEADER ACTION BAR & FILTER GRID */
 .staff-header-wrap {
   display: flex;
   justify-content: space-between;
@@ -195,6 +195,73 @@
     height: 42px;
   }
 }
+
+.staff-filter-card {
+  margin-bottom: 24px;
+  padding: 16px 18px;
+}
+.staff-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(165px, 1fr) minmax(155px, 0.95fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.staff-filter-search {
+  position: relative;
+}
+.staff-filter-search input {
+  height: 42px;
+  padding-left: 38px;
+  margin: 0;
+}
+.staff-filter-search svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mu);
+  pointer-events: none;
+}
+.staff-filter-grid select {
+  height: 42px;
+  padding: 0 32px 0 14px;
+  line-height: 42px;
+  margin: 0;
+}
+.staff-filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.staff-filter-actions .btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 11px;
+  white-space: nowrap;
+}
+.staff-filter-divider {
+  height: 1px;
+  background: var(--ln);
+  margin: 14px 0 12px;
+  opacity: 0.75;
+}
+@media (max-width: 960px) {
+  .staff-filter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .staff-filter-search,
+  .staff-filter-actions {
+    grid-column: 1 / -1;
+  }
+  .staff-filter-actions .btn {
+    flex: 1;
+  }
+}
+@media (max-width: 520px) {
+  .staff-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 
 <!-- HEADER DASHBOARD -->
@@ -257,52 +324,47 @@
   </div>
 </div>
 
-<!-- FILTER & PENCARIAN -->
-<div class="card" style="margin-bottom:24px; padding:18px;">
+<!-- FILTER & PENCARIAN (UNIFIED COMMAND BAR) -->
+<div class="card cmd-filter-card" style="margin-bottom:24px;">
   <form method="get" action="{% url 'dashboard' %}" style="margin:0;">
-    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-      <div style="flex:2; min-width:220px;">
-        <input type="text" name="q" value="{{ q }}" placeholder="Cari judul, fasilitas, ruangan, atau gedung..." style="height:42px;">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <div class="cmd-bar">
+      <div class="cmd-search-box">
+        <svg class="cmd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="cmd-search-input" type="text" name="q" value="{{ q }}" placeholder="Cari judul, fasilitas, ruangan, atau gedung...">
       </div>
-      <div style="flex:1; min-width:140px;">
-        <select name="status" style="height:42px;">
-          <option value="">Semua Status</option>
-          {% for code, label in status_list %}
-          <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div style="flex:1; min-width:140px;">
-        <select name="kategori" style="height:42px;">
+
+      <span class="cmd-divider"></span>
+
+      <div class="cmd-controls">
+        <select class="cmd-select-pill" name="kategori" aria-label="Filter kategori" onchange="this.form.submit()">
           <option value="">Semua Kategori</option>
           {% for code, label in kategori_list %}
           <option value="{{ code }}" {% if kategori_filter == code %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
-      </div>
-      <div style="flex:1; min-width:130px;">
-        <select name="urgensi" style="height:42px;">
+
+        <select class="cmd-select-pill" name="urgensi" aria-label="Filter urgensi" onchange="this.form.submit()">
           <option value="">Semua Urgensi</option>
           {% for code, label in urgensi_list %}
           <option value="{{ code }}" {% if urgensi_filter == code|stringformat:"i" %}selected{% endif %}>Urgensi {{ label }}</option>
           {% endfor %}
         </select>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="submit" class="btn sm" style="height:42px; line-height:42px; padding:0 16px;">Terapkan Filter</button>
+
+        <button type="submit" class="btn sm cmd-submit-btn">Terapkan</button>
         {% if q or status_filter or kategori_filter or urgensi_filter %}
-        <a href="{% url 'dashboard' %}" class="btn sm alt" style="height:42px; line-height:40px; padding:0 14px;">Reset</a>
+        <a href="{% url 'dashboard' %}" class="btn sm alt cmd-reset-btn">Reset</a>
         {% endif %}
       </div>
     </div>
 
-    <!-- Quick Status Tabs -->
-    <div class="chips" style="margin:0;">
-      <a class="chip {% if not status_filter %}on{% endif %}" href="{% url 'dashboard' %}{% if q %}?q={{ q }}{% endif %}">Semua ({{ total_n }})</a>
-      <a class="chip {% if status_filter == 'dilaporkan' %}on{% endif %}" href="?status=dilaporkan{% if q %}&q={{ q }}{% endif %}">Dilaporkan ({{ dilaporkan_n }})</a>
-      <a class="chip {% if status_filter == 'diverifikasi' %}on{% endif %}" href="?status=diverifikasi{% if q %}&q={{ q }}{% endif %}">Diverifikasi ({{ diverifikasi_n }})</a>
-      <a class="chip {% if status_filter == 'dikerjakan' %}on{% endif %}" href="?status=dikerjakan{% if q %}&q={{ q }}{% endif %}">Dikerjakan ({{ dikerjakan_n }})</a>
-      <a class="chip {% if status_filter == 'selesai' %}on{% endif %}" href="?status=selesai{% if q %}&q={{ q }}{% endif %}">Selesai ({{ selesai_n }})</a>
+    <!-- Quick Status Tabs (Satu-satunya Filter Status agar Tidak Double) -->
+    <div class="chips cmd-chip-strip">
+      <a class="chip {% if not status_filter %}on{% endif %}" href="{% url 'dashboard' %}{% if q or kategori_filter or urgensi_filter %}?{% if q %}q={{ q }}&{% endif %}{% if kategori_filter %}kategori={{ kategori_filter }}&{% endif %}{% if urgensi_filter %}urgensi={{ urgensi_filter }}{% endif %}{% endif %}">Semua ({{ total_n }})</a>
+      <a class="chip {% if status_filter == 'dilaporkan' %}on{% endif %}" href="?status=dilaporkan{% if q %}&q={{ q }}{% endif %}{% if kategori_filter %}&kategori={{ kategori_filter }}{% endif %}{% if urgensi_filter %}&urgensi={{ urgensi_filter }}{% endif %}">Dilaporkan ({{ dilaporkan_n }})</a>
+      <a class="chip {% if status_filter == 'diverifikasi' %}on{% endif %}" href="?status=diverifikasi{% if q %}&q={{ q }}{% endif %}{% if kategori_filter %}&kategori={{ kategori_filter }}{% endif %}{% if urgensi_filter %}&urgensi={{ urgensi_filter }}{% endif %}">Diverifikasi ({{ diverifikasi_n }})</a>
+      <a class="chip {% if status_filter == 'dikerjakan' %}on{% endif %}" href="?status=dikerjakan{% if q %}&q={{ q }}{% endif %}{% if kategori_filter %}&kategori={{ kategori_filter }}{% endif %}{% if urgensi_filter %}&urgensi={{ urgensi_filter }}{% endif %}">Dikerjakan ({{ dikerjakan_n }})</a>
+      <a class="chip {% if status_filter == 'selesai' %}on{% endif %}" href="?status=selesai{% if q %}&q={{ q }}{% endif %}{% if kategori_filter %}&kategori={{ kategori_filter }}{% endif %}{% if urgensi_filter %}&urgensi={{ urgensi_filter }}{% endif %}">Selesai ({{ selesai_n }})</a>
     </div>
   </form>
 </div>
