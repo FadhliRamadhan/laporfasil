@@ -1199,7 +1199,7 @@ footer strong {
           <span>Lapor Isu</span>
         </a>
         <div class="user-profile-capsule">
-          <a href="{% if user.is_staff %}{% url 'dashboard' %}{% else %}{% url 'profil' %}{% endif %}" class="user-profile-link" title="{% if user.is_staff %}Dashboard Manajemen Staf{% else %}Lihat Profil & Akun{% endif %}">
+          <a href="{% url 'profil' %}" class="user-profile-link" title="Lihat Profil & Akun">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             {{ user.username }}
             {% if user.is_staff %}<span class="badge" style="background:#059669; color:#fff; font-size:10px; padding:1px 6px;">Staf</span>{% endif %}
@@ -1313,6 +1313,11 @@ footer strong {
     <a href="{% url 'ekspor_csv' %}" class="mobile-nav-item" title="Ekspor Data CSV">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       <span>Ekspor</span>
+    </a>
+
+    <a href="{% url 'profil' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'profil' or request.resolver_match.url_name == 'edit_profil' %}active{% endif %}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profil</span>
     </a>
   {% else %}
     <!-- BOTTOM NAV UNTUK PENGGUNA MAHASISWA / UMUM -->

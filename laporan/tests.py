@@ -325,9 +325,9 @@ class LaporanTests(TestCase):
         resp_beranda = self.client.get(reverse("beranda"))
         self.assertRedirects(resp_beranda, reverse("dashboard"))
 
-        # 3. Staf membuka profil langsung diarahkan ke dashboard
+        # 3. Staf dapat membuka halaman profil
         resp_profil = self.client.get(reverse("profil"))
-        self.assertRedirects(resp_profil, reverse("dashboard"))
+        self.assertEqual(resp_profil.status_code, 200)
 
         # 4. Staf membuka laporan-saya langsung diarahkan ke dashboard
         resp_saya = self.client.get(reverse("laporan_saya"))

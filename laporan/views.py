@@ -246,7 +246,16 @@ def selesai(request):
 @login_required
 def profil(request):
     if request.user.is_staff:
-        return redirect("dashboard")
+        semua_db = Laporan.objects.all()
+        ditangani_qs = Laporan.objects.filter(petugas=request.user).select_related("lokasi").order_by("-selesai_pada", "-dibuat")
+        recent_laporan = [services.dengan_skor(laporan) for laporan in ditangani_qs[:5]]
+        return render(request, "profil.html", {
+            "total_laporan": semua_db.count(),
+            "total_proses": semua_db.filter(status__in=["dilaporkan", "diverifikasi", "dikerjakan"]).count(),
+            "total_selesai": semua_db.filter(status="selesai").count(),
+            "total_didukung": ditangani_qs.count(),
+            "recent_laporan": recent_laporan,
+        })
     user_laporan = Laporan.objects.filter(pelapor=request.user).order_by("-dibuat")
     recent_laporan = [services.dengan_skor(laporan) for laporan in user_laporan[:5]]
     return render(request, "profil.html", {

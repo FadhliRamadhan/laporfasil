@@ -84,9 +84,9 @@
   
   <!-- BACK BUTTON -->
   <div style="margin-bottom: 16px;">
-    <a href="{% url 'beranda' %}" class="btn sm alt" style="display: inline-flex; align-items: center; gap: 6px;">
+    <a href="{% if user.is_staff %}{% url 'dashboard' %}{% else %}{% url 'beranda' %}{% endif %}" class="btn sm alt" style="display: inline-flex; align-items: center; gap: 6px;">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      Kembali ke Beranda
+      {% if user.is_staff %}Kembali ke Dashboard Staf{% else %}Kembali ke Beranda{% endif %}
     </a>
   </div>
 
@@ -132,6 +132,28 @@
 
     <!-- STATS OVERVIEW RIBBON -->
     <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ln); display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+      {% if user.is_staff %}
+      <a href="{% url 'dashboard' %}" class="profile-stat-box ambient-cobalt">
+        <div class="stat-label" style="color: #2DD4BF;">Total Laporan Kampus</div>
+        <div class="stat-num">{{ total_laporan }}</div>
+        <div style="height: 3px; width: 36px; background: #2DD4BF; border-radius: 99px; margin-top: 6px;"></div>
+      </a>
+      <a href="{% url 'dashboard' %}?status=dilaporkan" class="profile-stat-box ambient-amber">
+        <div class="stat-label" style="color: #84CC16;">Masih Aktif</div>
+        <div class="stat-num">{{ total_proses }}</div>
+        <div style="height: 3px; width: 36px; background: #84CC16; border-radius: 99px; margin-top: 6px;"></div>
+      </a>
+      <a href="{% url 'dashboard' %}?status=selesai" class="profile-stat-box ambient-emerald">
+        <div class="stat-label" style="color: #10B981;">Selesai Diperbaiki</div>
+        <div class="stat-num">{{ total_selesai }}</div>
+        <div style="height: 3px; width: 36px; background: #10B981; border-radius: 99px; margin-top: 6px;"></div>
+      </a>
+      <div class="profile-stat-box ambient-plum">
+        <div class="stat-label" style="color: #0D9488;">Ditangani Saya</div>
+        <div class="stat-num">{{ total_didukung }}</div>
+        <div style="height: 3px; width: 36px; background: #2DD4BF; border-radius: 99px; margin-top: 6px;"></div>
+      </div>
+      {% else %}
       <a href="{% url 'laporan_saya' %}" class="profile-stat-box ambient-cobalt">
         <div class="stat-label" style="color: #2DD4BF;">Total Laporan</div>
         <div class="stat-num">{{ total_laporan }}</div>
@@ -155,6 +177,7 @@
         <div class="stat-num">{{ total_didukung }}</div>
         <div style="height: 3px; width: 36px; background: #2DD4BF; border-radius: 99px; margin-top: 6px;"></div>
       </a>
+      {% endif %}
     </div>
   </div>
 
