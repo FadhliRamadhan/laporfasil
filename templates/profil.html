@@ -145,6 +145,12 @@
   color: #0B110E !important;
   box-shadow: 0 4px 14px rgba(190, 242, 100, 0.3) !important;
 }
+[data-theme="light"] .theme-seg-btn.active,
+[data-theme="light"] .theme-seg-btn.active:hover {
+  background: linear-gradient(135deg, #065F46 0%, #059669 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(4, 120, 87, 0.25) !important;
+}
 
 /* ELEGANT GLASS PILL SWITCH */
 .glass-switch {
@@ -196,6 +202,12 @@
 }
 .glass-switch[aria-checked="true"] .glass-switch-track {
   background: linear-gradient(135deg, #2DD4BF 0%, #BEF264 100%);
+}
+[data-theme="light"] .glass-switch[aria-checked="true"] .glass-switch-track {
+  background: linear-gradient(135deg, #065F46 0%, #059669 100%);
+}
+[data-theme="light"] .glass-switch[aria-checked="true"] .glass-switch-thumb {
+  background: #FFFFFF;
 }
 .glass-switch[aria-checked="true"] .glass-switch-thumb {
   transform: translateX(20px);

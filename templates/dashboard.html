@@ -152,6 +152,15 @@
   border: 1px solid rgba(190, 242, 100, 0.5);
   box-shadow: 0 4px 14px rgba(190, 242, 100, 0.22);
 }
+[data-theme="light"] .staff-action-btn.is-primary {
+  background: linear-gradient(135deg, #065F46 0%, #059669 100%);
+  color: #FFFFFF;
+  border-color: #047857;
+  box-shadow: 0 4px 14px rgba(4, 120, 87, 0.24);
+}
+[data-theme="light"] .staff-action-btn.is-primary:hover {
+  color: #FFFFFF;
+}
 .staff-action-btn.is-primary:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
@@ -376,6 +385,7 @@
     .staff-floor-tabs { display:flex; gap:6px; flex-wrap:wrap; }
     .staff-floor-tabs button, .staff-floor-zoom button { border:1px solid var(--ln); background:var(--surface-subtle); color:var(--ink); border-radius:8px; padding:7px 11px; cursor:pointer; min-height:34px; box-shadow:none; font-size:12.5px; }
     .staff-floor-tabs button[aria-selected="true"] { border-color:#BEF264; background:#BEF264; color:#0B110E; font-weight:700; }
+    [data-theme="light"] .staff-floor-tabs button[aria-selected="true"] { border-color:#047857; background:#047857; color:#FFFFFF; }
     .staff-floor-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .staff-floor-controls input { max-width:220px; background:var(--input-bg); border:1px solid var(--input-border); color:var(--input-text); border-radius:8px; padding:8px 10px; }
     .staff-floor-grid { display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:14px; align-items:start; }

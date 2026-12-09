@@ -351,9 +351,13 @@
   box-shadow: 0 2px 12px rgba(190, 242, 100, 0.28);
 }
 [data-theme="light"] .feed-tab.active {
-  color: #0B110E !important;
-  background: #BEF264;
-  box-shadow: 0 2px 10px rgba(163, 230, 53, 0.28);
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #065F46 0%, #059669 100%);
+  box-shadow: 0 4px 12px rgba(4, 120, 87, 0.24);
+}
+[data-theme="light"] .feed-tab.active .feed-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
 }
 .feed-tab-count {
   font-size: 11px;
@@ -1010,6 +1014,7 @@
     .floor-plan-tabs button, .floor-plan-zoom button { border:1px solid var(--ln); background:var(--surface-subtle); color:var(--ink); border-radius:8px; padding:7px 11px; cursor:pointer; min-height:34px; box-shadow:none; font-size:12.5px; }
     .floor-plan-tabs button:hover, .floor-plan-zoom button:hover { border-color:var(--primary-border); background:var(--surface-hover); color:var(--ink); }
     .floor-plan-tabs button[aria-selected="true"] { border-color:#BEF264; background:#BEF264; color:#0B110E; font-weight:700; }
+    [data-theme="light"] .floor-plan-tabs button[aria-selected="true"] { border-color:#047857; background:#047857; color:#FFFFFF; }
     .floor-plan-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .floor-plan-controls input { max-width:220px; background:var(--input-bg); border:1px solid var(--input-border); color:var(--input-text); border-radius:8px; padding:8px 10px; }
     .floor-plan-grid { display:grid; grid-template-columns:minmax(0, 1fr) 240px; gap:14px; align-items:start; }
