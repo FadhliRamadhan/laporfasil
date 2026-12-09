@@ -1248,18 +1248,6 @@ footer strong {
         </div>
       </div>
       {% endif %}
-
-      <button id="sound-toggle" class="theme-toggle-btn" type="button" title="Efek Suara Tombol" aria-label="Matikan atau nyalakan efek suara">
-        <span id="sound-icon">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </span>
-      </button>
-
-      <button id="theme-toggle" class="theme-toggle-btn" type="button" title="Ganti Tema" aria-label="Ganti Tema">
-        <span id="theme-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </span>
-      </button>
     </div>
   </nav>
 </header>
@@ -1524,29 +1512,66 @@ footer strong {
 <script>
   (function() {
     const html = document.documentElement;
-    const themeIcon = document.getElementById('theme-icon');
-    const toggleBtn = document.getElementById('theme-toggle');
-    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioContext;
 
-    const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-    const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+    function getTheme() {
+      return localStorage.getItem('theme') || 'dark';
+    }
+    function setTheme(theme) {
+      const normalized = theme === 'light' ? 'light' : 'dark';
+      html.setAttribute('data-theme', normalized);
+      localStorage.setItem('theme', normalized);
+      window.dispatchEvent(new CustomEvent('laporfasil:prefschange'));
+    }
+    setTheme(getTheme());
 
-    function applyTheme(theme) {
-      html.setAttribute('data-theme', theme);
-      localStorage.setItem('theme', theme);
-      if (themeIcon) {
-        themeIcon.innerHTML = theme === 'dark' ? sunSvg : moonSvg;
-      }
+    function isSoundEnabled() {
+      return localStorage.getItem('soundEnabled') !== 'off';
+    }
+    function playClickSound() {
+      if (!AudioContext) return;
+      try {
+        audioContext = audioContext || new AudioContext();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        const now = audioContext.currentTime;
+        [520, 780].forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const start = now + index * 0.012;
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, start);
+          oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.15, start + 0.04);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.045 : 0.018, start + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(start);
+          oscillator.stop(start + 0.12);
+        });
+      } catch (e) {}
+    }
+    function setSoundEnabled(enabled) {
+      localStorage.setItem('soundEnabled', enabled ? 'on' : 'off');
+      if (enabled) playClickSound();
+      window.dispatchEvent(new CustomEvent('laporfasil:prefschange'));
     }
 
-    applyTheme(savedTheme);
+    document.addEventListener('click', (event) => {
+      if (!isSoundEnabled()) return;
+      const button = event.target.closest('button, input[type="button"], input[type="submit"], input[type="reset"]');
+      if (!button || button.disabled || button.dataset.silent) return;
+      playClickSound();
+    });
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        const nextTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(nextTheme);
-      });
-    }
+    window.LaporFasilPrefs = {
+      getTheme,
+      setTheme,
+      isSoundEnabled,
+      setSoundEnabled,
+      playClickSound,
+    };
   })();
 
   (function() {
@@ -1565,64 +1590,6 @@ footer strong {
         }
       });
     }
-  })();
-
-  (function() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const soundBtn = document.getElementById('sound-toggle');
-    const soundIcon = document.getElementById('sound-icon');
-    const soundOnSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-    const soundOffSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
-
-    let soundEnabled = localStorage.getItem('soundEnabled') !== 'off';
-    function renderSoundBtn() {
-      if (!soundBtn || !soundIcon) return;
-      soundIcon.innerHTML = soundEnabled ? soundOnSvg : soundOffSvg;
-      soundBtn.title = soundEnabled ? 'Efek Suara: Aktif (Klik untuk bisukan)' : 'Efek Suara: Bisu (Klik untuk aktifkan)';
-      soundBtn.style.opacity = soundEnabled ? '1' : '0.6';
-    }
-    renderSoundBtn();
-
-    if (soundBtn) {
-      soundBtn.addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        localStorage.setItem('soundEnabled', soundEnabled ? 'on' : 'off');
-        renderSoundBtn();
-      });
-    }
-
-    if (!AudioContext) return;
-    let audioContext;
-
-    document.addEventListener('click', (event) => {
-      if (!soundEnabled) return;
-      const button = event.target.closest('button, input[type="button"], input[type="submit"], input[type="reset"]');
-      if (!button || button.disabled || button.id === 'sound-toggle') return;
-
-      audioContext = audioContext || new AudioContext();
-      if (audioContext.state === 'suspended') {
-        audioContext.resume();
-      }
-
-      const now = audioContext.currentTime;
-      [520, 780].forEach((frequency, index) => {
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        const start = now + index * 0.012;
-
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(frequency, start);
-        oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.15, start + 0.04);
-        gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.045 : 0.018, start + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
-
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-        oscillator.start(start);
-        oscillator.stop(start + 0.12);
-      });
-    });
   })();
 
   (function() {
