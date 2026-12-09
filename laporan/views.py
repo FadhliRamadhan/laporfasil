@@ -991,14 +991,146 @@ def qr_daftar(request):
     return render(request, "qr_daftar.html", {"floors": floors})
 
 
+def _load_poster_font(size, bold=False):
+    from PIL import ImageFont
+
+    candidates = (
+        [
+            r"C:\Windows\Fonts\segoeuib.ttf",
+            r"C:\Windows\Fonts\arialbd.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+        if bold
+        else [
+            r"C:\Windows\Fonts\segoeui.ttf",
+            r"C:\Windows\Fonts\arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+    )
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
+def _render_qr_poster_png(url, floor_code, floor_label, floor_desc):
+    """Bangun poster QR siap tempel bergaya QRIS menggunakan Pillow."""
+    from PIL import Image, ImageDraw
+
+    W, H = 900, 1260
+    img = Image.new("RGB", (W, H), "#FFFFFF")
+    draw = ImageDraw.Draw(img)
+
+    # Subtle geometric watermark lines on bottom-left
+    for gx in range(20, 420, 48):
+        draw.line([(gx, 760), (gx, 1240)], fill="#F1F5F9", width=2)
+    for gy in range(760, 1240, 48):
+        draw.line([(20, gy), (420, gy)], fill="#F1F5F9", width=2)
+
+    # Left geometric emerald accent triangle
+    draw.polygon([(0, 420), (125, 555), (0, 690)], fill="#059669")
+    draw.polygon([(0, 404), (138, 555), (125, 555), (0, 420)], fill="#BEF264")
+
+    # Bottom-right diagonal forest wedge + lime highlight stripe
+    draw.polygon([(385, H), (W, 885), (W, H)], fill="#064E3B")
+    draw.polygon([(363, H), (W, 863), (W, 885), (385, H)], fill="#BEF264")
+
+    # Fonts
+    f_logo = _load_poster_font(28, bold=True)
+    f_brand = _load_poster_font(30, bold=True)
+    f_brand_sub = _load_poster_font(18, bold=False)
+    f_badge = _load_poster_font(18, bold=True)
+    f_floor = _load_poster_font(46, bold=True)
+    f_desc = _load_poster_font(22, bold=False)
+    f_code = _load_poster_font(18, bold=True)
+    f_cta_title = _load_poster_font(24, bold=True)
+    f_cta_sub = _load_poster_font(18, bold=False)
+    f_foot_bold = _load_poster_font(18, bold=True)
+    f_foot = _load_poster_font(16, bold=False)
+    f_step_head = _load_poster_font(17, bold=True)
+    f_step_num = _load_poster_font(20, bold=True)
+    f_step_lbl = _load_poster_font(14, bold=True)
+
+    # Top header
+    draw.rounded_rectangle([(48, 42), (110, 104)], radius=14, fill="#0B110E")
+    draw.text((79, 73), "LF", fill="#BEF264", font=f_logo, anchor="mm")
+    draw.text((126, 56), "LaporFasil", fill="#0F172A", font=f_brand, anchor="lm")
+    draw.text((126, 89), "Pelaporan Fasilitas Kampus", fill="#475569", font=f_brand_sub, anchor="lm")
+
+    draw.rounded_rectangle([(640, 48), (852, 98)], radius=25, fill="#ECFDF5", outline="#059669", width=2)
+    draw.text((746, 73), "FASILKOM UI", fill="#065F46", font=f_badge, anchor="mm")
+
+    draw.line([(48, 128), (W - 48, 128)], fill="#E2E8F0", width=2)
+
+    # Floor title block
+    draw.text((W // 2, 178), floor_label.upper(), fill="#0F172A", font=f_floor, anchor="mm")
+    draw.text((W // 2, 224), floor_desc, fill="#475569", font=f_desc, anchor="mm")
+    draw.text((W // 2, 260), f"AREA: LANTAI-{floor_code}  •  AUTO DENAH AKTIF", fill="#059669", font=f_code, anchor="mm")
+
+    # QR container card
+    qr_box_x1, qr_box_y1 = 175, 294
+    qr_box_x2, qr_box_y2 = 725, 844
+    draw.rounded_rectangle(
+        [(qr_box_x1, qr_box_y1), (qr_box_x2, qr_box_y2)],
+        radius=24,
+        fill="#FFFFFF",
+        outline="#CBD5E1",
+        width=3,
+    )
+
+    qr_obj = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=12,
+        border=2,
+    )
+    qr_obj.add_data(url)
+    qr_obj.make(fit=True)
+    qr_img = qr_obj.make_image(fill_color="#0F172A", back_color="#FFFFFF").convert("RGB")
+    qr_size = 500
+    qr_img = qr_img.resize((qr_size, qr_size), Image.NEAREST)
+    img.paste(qr_img, ((W - qr_size) // 2, qr_box_y1 + 25))
+
+    # Center CTA text below QR
+    draw.text((W // 2, 886), "SATU QR UNTUK LAPOR CEPAT", fill="#0F172A", font=f_cta_title, anchor="mm")
+    draw.text((W // 2, 922), "Temukan AC rusak, lampu mati, atau area kotor?", fill="#475569", font=f_cta_sub, anchor="mm")
+    draw.text((W // 2, 950), "Scan QR di atas untuk melapor di denah lantai ini", fill="#475569", font=f_cta_sub, anchor="mm")
+
+    # Bottom-left footer metadata
+    draw.text((48, 1140), "Gedung Baru Fasilkom UI", fill="#334155", font=f_foot_bold, anchor="lm")
+    draw.text((48, 1170), "LaporFasil • Tempel di Dinding Koridor", fill="#64748B", font=f_foot, anchor="lm")
+    draw.text((48, 1198), f"Kode Lantai: {floor_code} (Siap Cetak)", fill="#64748B", font=f_foot, anchor="lm")
+
+    # Bottom-right 3 steps inside forest wedge
+    draw.text((735, 1086), "Cara Lapor Cepat", fill="#BEF264", font=f_step_head, anchor="mm")
+    steps = [
+        (625, "1", "Scan QR"),
+        (735, "2", "Pilih Denah"),
+        (840, "3", "Kirim"),
+    ]
+    for sx, num, lbl in steps:
+        draw.ellipse([(sx - 24, 1114), (sx + 24, 1162)], fill="#FFFFFF", outline="#BEF264", width=3)
+        draw.text((sx, 1138), num, fill="#064E3B", font=f_step_num, anchor="mm")
+        draw.text((sx, 1188), lbl, fill="#FFFFFF", font=f_step_lbl, anchor="mm")
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def qr_lantai(request, floor):
     floor_code = (floor or "").strip().upper()
-    if floor_code not in dict(Laporan.FLOOR_CHOICES):
+    floor_dict = dict(Laporan.FLOOR_CHOICES)
+    if floor_code not in floor_dict:
         raise Http404("Lantai tidak ditemukan.")
     url = request.build_absolute_uri(reverse("buat")) + f"?floor={floor_code}"
-    buf = io.BytesIO()
-    qrcode.make(url).save(buf, format="PNG")
-    return HttpResponse(buf.getvalue(), content_type="image/png")
+    floor_label = floor_dict[floor_code]
+    floor_desc = FLOOR_DESCRIPTIONS.get(floor_code, "Area Gedung Baru Fasilkom UI")
+    png_bytes = _render_qr_poster_png(url, floor_code, floor_label, floor_desc)
+    return HttpResponse(png_bytes, content_type="image/png")
 
 
 def qr(request, kode):
